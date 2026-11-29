@@ -160,6 +160,16 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
 #enviar{min-height:44px;flex:none;background:#087b68;padding:8px 16px;border-radius:10px}
 @media(min-width:900px){#inbox[style*="block"]{display:grid!important;grid-template-columns:176px minmax(0,1fr);gap:18px;align-items:start}.channels{grid-template-columns:1fr;position:sticky;top:12px;margin:0;padding:6px}.channel{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.9rem;padding:11px}.queue-tile{padding:10px 14px}.queue-tile span{font-size:.82rem}.panel-body{padding:12px 18px}.thread{padding:10px 9px}}
 @media(max-width:540px){.channel{min-height:50px}.queue-tile strong{font-size:1.12rem}.queue-tile span{font-size:.7rem}.panel-head h2{font-size:1.04rem}}
+/* Recebidos: visualização sob demanda usando a API compartilhada existente. */
+.media-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.media-actions button{font-size:.79rem;min-height:44px;padding:6px 9px}
+.msg>.exclude{min-height:44px;background:transparent;border:0;color:#8a4845;font-size:.72rem;padding:4px 7px;margin-top:3px}
+#anexoDialog{border:1px solid var(--line);border-radius:16px;padding:14px;width:min(94vw,720px);max-height:90dvh;overflow:auto;color:var(--ink);background:#fff}
+#anexoDialog::backdrop{background:#102f44b0}
+.anexo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#anexoNome{overflow-wrap:anywhere;min-width:0;font-size:1rem}
+#anexoImagem{display:block;max-width:100%;max-height:65dvh;object-fit:contain;margin:12px auto}
+#anexoBaixar{display:inline-block;color:#075b51;text-decoration:underline;padding:12px 4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -285,6 +295,7 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
     </section>
   </section>
 </main>
+<dialog id="anexoDialog" aria-labelledby="anexoNome"><div class="anexo-head"><h2 id="anexoNome">Anexo recebido</h2><button id="anexoFechar" class="quiet" type="button">Fechar</button></div><p id="anexoInfo" class="muted" role="status"></p><img id="anexoImagem" alt="Imagem recebida no WhatsApp" hidden><a id="anexoBaixar" hidden download>Baixar arquivo</a></dialog>
 <dialog id="clienteEnvio" aria-labelledby="clienteEnvioTitulo">
   <h2 id="clienteEnvioTitulo">Enviar mensagem</h2>
   <p id="clienteEnvioNome" class="muted"></p>
@@ -590,6 +601,59 @@ async function openThread(thread) {
   await showThread(thread.id);
 }
 
+// Não salvar mídia ou histórico em cache/localStorage. Apenas Blob temporário por diálogo.
+let attachmentUrl = "";
+let attachmentEpoch = 0;
+function releaseAttachment() {
+  attachmentEpoch++;
+  $("anexoImagem").removeAttribute("src");
+  $("anexoImagem").hidden=true;
+  $("anexoBaixar").removeAttribute("href");
+  $("anexoBaixar").hidden=true;
+  if(attachmentUrl) URL.revokeObjectURL(attachmentUrl);
+  attachmentUrl="";
+}
+function closeAttachment(){
+  if($("anexoDialog").open) $("anexoDialog").close();
+  releaseAttachment();
+}
+$("anexoDialog").addEventListener("close",()=>{if(!$("anexoDialog").open)releaseAttachment();});
+$("anexoFechar").onclick=closeAttachment;
+function prepareReceivedAttachment(file) {
+  const limit=8*1024*1024;
+  const encoded=file?.base64;
+  if(typeof encoded!=="string"||!encoded.length||encoded.length>Math.ceil(limit/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error("Anexo inválido ou acima de 8 MB.");
+  const binary=atob(encoded);
+  if(binary.length>limit)throw Error("Anexo acima de 8 MB.");
+  const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+  const mime=String(file.mime||"").toLowerCase().split(";")[0].trim();
+  const imageTypes=["image/jpeg","image/png","image/webp","image/gif"];
+  const image=imageTypes.includes(mime);
+  const safeName=String(file.filename||"anexo").replace(/[\\/\u0000-\u001f\u007f]/g,"_").trim().slice(0,180)||"anexo";
+  // Tipos ativos (HTML/SVG) nunca são renderizados; download como bytes.
+  return {blob:new Blob([bytes],{type:image?mime:"application/octet-stream"}),image,filename:safeName};
+}
+async function openReceivedAttachment(threadId,messageId){
+  if(selected!==threadId||busy||$("anexoDialog").open)return;
+  releaseAttachment();
+  const epoch=attachmentEpoch;
+  $("anexoNome").textContent="Anexo recebido";
+  $("anexoInfo").textContent="Consultando arquivo no WhatsApp…";
+  $("anexoDialog").showModal();
+  try{
+    const file=await callInbox("INBOX_MEDIA",{threadId,messageId});
+    if(epoch!==attachmentEpoch||selected!==threadId||!$("anexoDialog").open)return;
+    const prepared=prepareReceivedAttachment(file);
+    attachmentUrl=URL.createObjectURL(prepared.blob);
+    $("anexoNome").textContent=prepared.filename;
+    $("anexoBaixar").href=attachmentUrl;
+    $("anexoBaixar").download=prepared.filename;
+    $("anexoBaixar").hidden=false;
+    $("anexoInfo").textContent=prepared.image?"Imagem recebida.":"Arquivo disponível para download seguro.";
+    if(prepared.image){$("anexoImagem").src=attachmentUrl;$("anexoImagem").hidden=false;}
+  }catch(error){if(epoch===attachmentEpoch&&$("anexoDialog").open)$("anexoInfo").textContent=error.message||"Anexo indisponível.";}
+}
+
 async function showThread(threadId, version = null) {
   const page = await callInbox("INBOX_MESSAGES", { threadId });
   if (selected !== threadId || (version !== null && version !== viewVersion)) return;
@@ -609,7 +673,7 @@ async function showThread(threadId, version = null) {
   const visibleMessages = [...loadedMessages.values()]
     .sort((a,b) => String(a.at).localeCompare(String(b.at)) || String(a.id).localeCompare(String(b.id)))
     .filter(message => !exclusions.has(exclusionKey("whatsapp", message.id)));
-  const snapshot = JSON.stringify([page.canReply, page.thread.state, olderHasMore, visibleMessages.map(message => [message.id, message.at, message.state, message.rating])]);
+  const snapshot = JSON.stringify([page.canReply, page.thread.state, olderHasMore, visibleMessages.map(message => [message.id, message.at, message.state, message.rating,message.mediaId,message.text])]);
   if (snapshot === threadSnapshot) return;
   const shouldScroll = !threadSnapshot || $("mensagens").scrollHeight - $("mensagens").scrollTop - $("mensagens").clientHeight < 80;
   threadSnapshot = snapshot;
@@ -625,6 +689,12 @@ async function showThread(threadId, version = null) {
     const state = message.direction === "OUT" ? [delivery[message.state],message.rating ? "Avaliação: "+message.rating.score+"/5" : ""].filter(Boolean).join(" · ") : "";
     card.append(t("small", [label, date, state].filter(Boolean).join(" · ")),
       t("p", message.text || (message.mediaId ? "Anexo de WhatsApp" : "Mensagem de WhatsApp")));
+    if(message.mediaId){
+      const actions=t("div","");actions.className="media-actions";
+      const open=t("button","Abrir anexo");open.type="button";open.className="quiet";
+      open.onclick=()=>openReceivedAttachment(threadId,message.id);
+      actions.append(open);card.append(actions);
+    }
     const remove = t("button", "Excluir");
     remove.type = "button";
     remove.className = "exclude";
@@ -828,6 +898,7 @@ async function openEmail(uid, expected = null) {
 }
 
 function selectChannel(channel) {
+  closeAttachment();
   viewVersion += 1;
   $("whatsapp").hidden = channel !== "whatsapp";
   $("email").hidden = channel !== "email";
@@ -1167,6 +1238,7 @@ $("atualizar").onclick = () => exclusive(
 $("mais").onclick = () => exclusive(() => showList(false), $("status"));
 $("historicoAntigo").onclick = () => exclusive(loadOlderWhatsApp, $("statusConversa"));
 $("voltar").onclick = () => {
+  closeAttachment();
   viewVersion += 1;
   selected = null;
   threadSnapshot = "";
