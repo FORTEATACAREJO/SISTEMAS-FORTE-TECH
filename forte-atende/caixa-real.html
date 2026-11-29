@@ -184,6 +184,11 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
 #referenciasLista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #referenciasLista span{background:#e8f0f3;color:#193b4c;padding:5px 8px;border-radius:6px;font-size:.8rem;overflow-wrap:anywhere}
 #referenciasPedidos a{display:inline-block;min-height:44px;padding:10px 2px;color:#075b51;font-weight:650;text-decoration:underline;font-size:.85rem}
+/* Seletor nativo da galeria, sem forçar captura pela câmera. */
+#galeriaPainel{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f8fbfb}
+#galeriaPreview{display:block;max-width:100%;max-height:32dvh;object-fit:contain;margin:6px auto;border-radius:8px}
+#galeriaLegenda{width:100%;margin:6px 0}#galeriaEscolher,#galeriaEnviar,#galeriaRemover{min-height:44px}
+.galeria-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -250,6 +255,7 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
  <button id="historicoAntigo" class="quiet" type="button" hidden>Carregar mensagens antigas</button>
           <div id="mensagens" role="region" aria-label="Histórico de mensagens" tabindex="0"></div>
           <p id="janelaWhatsApp"></p>
+          <section id="galeriaArea" hidden><button id="galeriaEscolher" type="button" class="quiet">＋ Anexar foto da galeria</button><input id="galeriaArquivo" type="file" accept="image/jpeg,image/png" hidden><div id="galeriaPainel" hidden><img id="galeriaPreview" alt="Prévia da imagem a enviar"><label for="galeriaLegenda">Legenda (opcional)</label><textarea id="galeriaLegenda" maxlength="1024" rows="2"></textarea><div class="galeria-actions"><button id="galeriaEnviar" type="button">Enviar foto</button><button id="galeriaRemover" type="button" class="quiet">Remover</button></div></div><p id="galeriaStatus" role="status" class="status"></p></section>
           <form id="resposta" hidden>
             <label for="texto">Sua resposta</label>
             <textarea id="texto" maxlength="3980" rows="2" required></textarea>
@@ -525,6 +531,7 @@ async function showList(reset = true, version = null, ready = null) {
     threadSnapshot = "";
     loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
     selected = null;
+    resetGallery();
     resetLinkEditor();
     $("conversa").hidden = true;
     $("resposta").hidden = true;
@@ -683,6 +690,7 @@ $("atendimentoTransferir").onclick=()=>exclusive(async()=>{
 },$("statusConversa"));
 $("atendimentoConfirmarTransferencia").onclick=()=>{if($("atendimentoDestino").value&&confirm("Transferir este atendimento?")){ $("atendimentoTransferencia").hidden=true;updateAttendance({transferTo:$("atendimentoDestino").value});}};
 async function openThread(thread) {
+  resetGallery();
   resetLinkEditor();attendancePage=null;$("atendimentoTransferencia").hidden=true;$("atendimentoPainel").open=false;$("atendimentoStatus").textContent="Conferindo atendimento…";
   selected = thread.id;
   selectedPhone = thread.phone || "";
@@ -717,6 +725,59 @@ function closeAttachment(){
 }
 $("anexoDialog").addEventListener("close",()=>{if(!$("anexoDialog").open)releaseAttachment();});
 $("anexoFechar").onclick=closeAttachment;
+let galleryFile=null,galleryUrl="",galleryCommand=null,galleryEpoch=0;
+function validGallerySelection(file){
+ return !!file&&["image/jpeg","image/png"].includes(file.type)&&file.size>0&&file.size<=5*1024*1024;
+}
+function resetGallery(){
+ galleryEpoch++;
+ if(galleryUrl)URL.revokeObjectURL(galleryUrl);
+ galleryUrl="";galleryFile=null;galleryCommand=null;
+ $("galeriaArquivo").value="";$("galeriaLegenda").value="";$("galeriaLegenda").readOnly=false;
+ $("galeriaPreview").removeAttribute("src");$("galeriaPainel").hidden=true;$("galeriaStatus").textContent="";
+}
+function galleryAllowed(){
+ return selected&&attendancePage?.thread?.id===selected&&attendancePage?.galleryEnabled===true&&attendancePage?.canReply===true&&attendancePage.thread.state!=="RESOLVIDA";
+}
+function syncGallery(){
+ $("galeriaArea").hidden=!galleryAllowed();
+ if(!galleryAllowed()&&galleryFile)resetGallery();
+}
+$("galeriaEscolher").onclick=()=>{if(!busy&&galleryAllowed()&&!galleryCommand)$("galeriaArquivo").click();};
+$("galeriaArquivo").onchange=()=>{
+ if(busy||!galleryAllowed()||galleryCommand){$("galeriaArquivo").value="";return;}
+ const file=$("galeriaArquivo").files?.[0];if(!file)return;
+ resetGallery();
+ if(!validGallerySelection(file)){$("galeriaStatus").textContent="Selecione uma foto JPEG ou PNG de até 5 MB.";return;}
+ galleryFile=file;galleryUrl=URL.createObjectURL(file);$("galeriaPreview").src=galleryUrl;$("galeriaPainel").hidden=false;
+ $("galeriaStatus").textContent="Confira a foto antes de enviar.";
+};
+$("galeriaRemover").onclick=()=>{if(!busy&&!galleryCommand)resetGallery();};
+async function encodeGallery(file){
+ const data=new Uint8Array(await file.arrayBuffer());let binary="";
+ for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));
+ return btoa(binary);
+}
+$("galeriaEnviar").onclick=()=>{
+ if(busy||!galleryAllowed()||!galleryFile||pending)return;
+ const threadId=selected,file=galleryFile,epoch=galleryEpoch,text=$("galeriaLegenda").value.trim();
+ if(!galleryCommand){if(!confirm("Enviar esta foto para "+$("contato").textContent+"?"))return;galleryCommand={threadId,text,commandId:crypto.randomUUID()};}
+ if(galleryCommand.threadId!==threadId)return;
+ const command=galleryCommand;$("galeriaLegenda").readOnly=true;
+ return exclusive(async()=>{
+  $("galeriaStatus").textContent="Enviando foto…";
+  const base64=await encodeGallery(file);
+  if(epoch!==galleryEpoch||selected!==threadId||!galleryAllowed())throw Error("Conversa alterada; envio cancelado.");
+  let result;
+  try{result=await callInbox("INBOX_REPLY_MEDIA",{...command,media:{mime:file.type,base64}});}
+  catch(e){throw Error("Envio não confirmado. Atualize a conversa; a próxima tentativa reutiliza o mesmo identificador. "+e.message);}
+  const state=result.message?.state;
+  if(["SENT","DELIVERED","READ"].includes(state)){resetGallery();$("galeriaStatus").textContent="Foto aceita pelo WhatsApp."; }
+  else if(state==="FAILED"){galleryCommand=null;$("galeriaLegenda").readOnly=false;$("galeriaStatus").textContent="Foto não enviada. Confira antes de tentar novamente.";}
+  else $("galeriaStatus").textContent="Resultado incerto. Confira o histórico antes de tentar novamente.";
+  await showThread(threadId);
+ },$("galeriaStatus"));
+};
 function prepareReceivedAttachment(file) {
   const limit=8*1024*1024;
   const encoded=file?.base64;
@@ -759,6 +820,8 @@ async function showThread(threadId, version = null) {
   $("contato").textContent = contactName(page.thread);
   selectedPhone = page.thread.phone || selectedPhone;
   renderAttendance(page);
+  syncGallery();
+  if(galleryCommand&&page.messages.some(m=>m.id==='reply:'+galleryCommand.commandId&&['SENT','DELIVERED','READ','FAILED'].includes(m.state))){resetGallery();}
   renderLinks(page);
   void markRead(threadId, page).catch(() => {
     if (selected === threadId && !$("statusConversa").textContent) {
@@ -861,6 +924,7 @@ async function load() {
 $("resposta").addEventListener("submit", event => {
   event.preventDefault();
   if (!selected || busy) return;
+  if(galleryCommand){$("statusConversa").textContent="Confira o envio pendente da foto antes de responder.";return;}
   const text = $("texto").value.trim();
   if (!text) return;
   const threadId = selected;
@@ -999,6 +1063,7 @@ async function openEmail(uid, expected = null) {
 
 function selectChannel(channel) {
   closeAttachment();
+  if(channel!=="whatsapp")resetGallery();
   viewVersion += 1;
   $("whatsapp").hidden = channel !== "whatsapp";
   $("email").hidden = channel !== "email";
@@ -1339,6 +1404,7 @@ $("mais").onclick = () => exclusive(() => showList(false), $("status"));
 $("historicoAntigo").onclick = () => exclusive(loadOlderWhatsApp, $("statusConversa"));
 $("voltar").onclick = () => {
   closeAttachment();
+  resetGallery();
   viewVersion += 1;
   selected = null;
   resetLinkEditor();
@@ -1355,6 +1421,7 @@ $("sair").onclick = () => exclusive(async () => {
   badgeEpoch += 1;
   void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(0);
   pending = selected = null;
+  resetGallery();
   resetLinkEditor();
   threadSnapshot = listSnapshot = "";
   loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
