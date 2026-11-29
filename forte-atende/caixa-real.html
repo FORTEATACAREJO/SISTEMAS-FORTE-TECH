@@ -177,6 +177,13 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
 #vinculosPainel select{width:100%;min-height:44px;background:white;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;color:var(--ink)}
 #vinculosPainel label{margin:8px 0 3px;font-size:.8rem}#vinculosLista{font-size:.83rem;padding-left:18px;overflow-wrap:anywhere}
 #vinculosPainel .link-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* Referências de pedidos identificadas no texto, nunca confirmadas automaticamente. */
+#referenciasPedidos{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfb}
+#referenciasPedidos summary{font-size:.82rem;font-weight:650;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+#referenciasPedidos summary::after{content:"⌄"}#referenciasPedidos[open] summary::after{content:"⌃"}
+#referenciasLista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#referenciasLista span{background:#e8f0f3;color:#193b4c;padding:5px 8px;border-radius:6px;font-size:.8rem;overflow-wrap:anywhere}
+#referenciasPedidos a{display:inline-block;min-height:44px;padding:10px 2px;color:#075b51;font-weight:650;text-decoration:underline;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -239,7 +246,7 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
  </div>
  <div id="atendimentoTransferencia" hidden><label for="atendimentoDestino">Novo responsável</label><select id="atendimentoDestino" style="width:100%;padding:9px"></select><button id="atendimentoConfirmarTransferencia" type="button">Confirmar transferência</button></div>
  </details>
- <details id="vinculosPainel"><summary><span id="vinculosResumo">Vínculos operacionais</span></summary><ul id="vinculosLista"></ul><div id="vinculosEditor" hidden><label for="vinculoTipo">Tipo de registro existente</label><select id="vinculoTipo"><option value="cliente">Cliente</option><option value="motorista">Motorista</option><option value="fornecedor">Fornecedor</option><option value="carga">Carga / ordem no FORTE OP</option><option value="compra">Compra / pedido fornecedor</option><option value="venda">Venda</option><option value="orcamento">Orçamento</option></select><div class="link-actions"><button id="vinculoConsultar" type="button" class="quiet">Consultar registros</button></div><label for="vinculoBusca">Filtrar registros consultados</label><input id="vinculoBusca" type="search" placeholder="Nome ou número do registro" autocomplete="off"><label for="vinculoRegistro">Registro</label><select id="vinculoRegistro"><option value="">Consulte os registros primeiro</option></select><div class="link-actions"><button id="vinculoGravar" type="button" disabled>Vincular conversa</button></div></div><p class="status" id="vinculoStatus" role="status"></p></details>
+ <details id="referenciasPedidos"><summary><span id="referenciasTitulo">PEDIDOS FT · referências</span></summary><p class="muted">Números mencionados nas mensagens recebidas e visíveis. Não são confirmações de pedidos.</p><div id="referenciasLista"></div><a href="https://pedidos-ft.onrender.com" target="_blank" rel="noopener noreferrer">Abrir PEDIDOS FT (acesso próprio) ↗</a></details><details id="vinculosPainel"><summary><span id="vinculosResumo">Vínculos operacionais</span></summary><ul id="vinculosLista"></ul><div id="vinculosEditor" hidden><label for="vinculoTipo">Tipo de registro existente</label><select id="vinculoTipo"><option value="cliente">Cliente</option><option value="motorista">Motorista</option><option value="fornecedor">Fornecedor</option><option value="carga">Carga / ordem no FORTE OP</option><option value="compra">Compra / pedido fornecedor</option><option value="venda">Venda</option><option value="orcamento">Orçamento</option></select><div class="link-actions"><button id="vinculoConsultar" type="button" class="quiet">Consultar registros</button></div><label for="vinculoBusca">Filtrar registros consultados</label><input id="vinculoBusca" type="search" placeholder="Nome ou número do registro" autocomplete="off"><label for="vinculoRegistro">Registro</label><select id="vinculoRegistro"><option value="">Consulte os registros primeiro</option></select><div class="link-actions"><button id="vinculoGravar" type="button" disabled>Vincular conversa</button></div></div><p class="status" id="vinculoStatus" role="status"></p></details>
  <button id="historicoAntigo" class="quiet" type="button" hidden>Carregar mensagens antigas</button>
           <div id="mensagens" role="region" aria-label="Histórico de mensagens" tabindex="0"></div>
           <p id="janelaWhatsApp"></p>
@@ -571,7 +578,30 @@ let linkLabels=new Map();
 function validLinkOptions(payload){
  return Array.isArray(payload?.options)?payload.options.filter(x=>typeof x?.id==="string"&&x.id.length>0&&x.id.length<=200&&typeof x.label==="string").slice(0,1000):[];
 }
+function extractOrderReferences(messages){
+ const result=new Map();
+ for(const m of [...messages].reverse()){
+  if(m?.direction!=="IN"||typeof m.text!=="string")continue;
+  // Apenas números acompanhados de rótulos explícitos, não valores, CPF ou telefones avulsos.
+  const pattern=/\b(OS|ordem\s+de\s+servi[cç]o|pedido\s+(?:do\s+fornecedor|de\s+venda|de\s+compra)|pedido)\s*(?:n[º°o.]\s*)?(?:[:#-]\s*)?(\d{1,20})(?!\d|[.,]\d|\/\d|\s*[-/]\s*\d)/giu;
+  for(const match of m.text.matchAll(pattern)){
+   const type=/^(?:os|ordem)/i.test(match[1])?"OS":"Pedido";
+   const key=type+":"+match[2];
+   if(!result.has(key))result.set(key,{type,number:match[2]});
+   if(result.size>=20)return [...result.values()];
+  }
+ }
+ return [...result.values()];
+}
+function renderOrderReferences(messages){
+ const refs=extractOrderReferences(messages),list=$("referenciasLista");
+ $("referenciasTitulo").textContent="PEDIDOS FT · referências"+(refs.length?" ("+refs.length+")":"");
+ list.replaceChildren();
+ if(!refs.length)list.append(t("span","Nenhum número explícito nas mensagens carregadas."));
+ for(const ref of refs)list.append(t("span",ref.type+" "+ref.number));
+}
 function resetLinkEditor(){
+ $("referenciasPedidos").open=false;renderOrderReferences([]);
  linkOptions=[];linkScope=null;linkLabels.clear();
  $("vinculoBusca").value="";$("vinculoTipo").value="cliente";$("vinculoStatus").textContent="";
  $("vinculoRegistro").replaceChildren(new Option("Consulte os registros primeiro",""));
@@ -742,6 +772,7 @@ async function showThread(threadId, version = null) {
   const visibleMessages = [...loadedMessages.values()]
     .sort((a,b) => String(a.at).localeCompare(String(b.at)) || String(a.id).localeCompare(String(b.id)))
     .filter(message => !exclusions.has(exclusionKey("whatsapp", message.id)));
+  renderOrderReferences(visibleMessages);
   const snapshot = JSON.stringify([page.canReply, page.thread.state, olderHasMore, visibleMessages.map(message => [message.id, message.at, message.state, message.rating,message.mediaId,message.text])]);
   if (snapshot === threadSnapshot) return;
   const shouldScroll = !threadSnapshot || $("mensagens").scrollHeight - $("mensagens").scrollTop - $("mensagens").clientHeight < 80;
