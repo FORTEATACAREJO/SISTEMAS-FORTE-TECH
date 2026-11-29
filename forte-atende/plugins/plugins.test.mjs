@@ -117,3 +117,22 @@ test("manifests dos cinco plugins correspondem ao registro e nunca armazenam cre
    assert.ok(!/access_token|private_key|client_secret|app_secret/i.test(JSON.stringify(Object.keys(manifest))));
  }
 });
+
+
+test("extensões planejadas não viram conectores ativos nem aceitam instalação",async()=>{
+ const {EXTENSOES,filtrarCatalogo,statusConexao}=await import("./extensoes.mjs");
+ assert.equal(EXTENSOES.length,11);
+ assert.equal(new Set(EXTENSOES.map(p=>p.id)).size,11);
+ for(const p of EXTENSOES){
+  assert.equal(p.notReady,true);
+  assert.equal(p.provider,null);
+  assert.equal(obterPlugin(p.id),null);
+ }
+ assert.equal(filtrarCatalogo(EXTENSOES,{channel:"internal"}).length,5);
+ assert.deepEqual(filtrarCatalogo(EXTENSOES,{query:"FISCÁL"}).map(p=>p.id),["forte-fiscal"]);
+ assert.equal(statusConexao({status:"pending",sendEnabled:true}),"Pendente de validação");
+ assert.equal(statusConexao({status:"verified",receiveEnabled:true,sendEnabled:false}),"Recebimento habilitado");
+ assert.equal(statusConexao({status:"verified",receiveEnabled:false,sendEnabled:false}),"Verificada · canais desativados");
+ const manager=new GerenciadorPlugins({central:central()});
+ await assert.rejects(()=>manager.instalar(actor(),{pluginId:"telegram",identity:"teste"}),/não encontrado/);
+});

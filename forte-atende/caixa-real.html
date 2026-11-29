@@ -109,6 +109,86 @@ small,.muted,.thread-preview,.thread-meta,.panel-head p,.status:not(:empty){colo
 button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;cursor:not-allowed}
 :focus-visible{outline:3px solid #174ea6;outline-offset:3px}
 @media(max-width:540px){.channel{font-size:.95rem;padding:10px 6px}.header-inner{flex-wrap:wrap}.app-title{min-width:120px}.conversation-head button{flex:1 1 42%}.conversation-head h2{flex-basis:100%}.thread-meta{font-size:.8rem}.msg{max-width:96%}.customer-form{flex-wrap:wrap}.customer-form label{flex-basis:100%}}
+/* Central compacta, mobile-first, sem alterar o fluxo de dados. */
+.app-header{background:#123847;padding:8px 12px;box-shadow:none}
+.header-inner{flex-wrap:nowrap;gap:9px;min-height:42px}
+.header-inner img{width:34px;height:34px;border-radius:9px}
+.app-title{min-width:0}.app-title h1{font-size:1rem;letter-spacing:.01em}.app-title p{font-size:.72rem;margin:0}
+.header-menu{position:relative;flex:none}.header-menu:not(:has(a:not([hidden]),button:not([hidden]))){display:none}
+.header-menu summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;font-size:1.5rem;border-radius:8px}.header-menu summary::-webkit-details-marker{display:none}
+.header-menu>div{position:absolute;right:0;top:100%;z-index:5;min-width:150px;padding:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px #14212e30}
+.header-menu a,.header-menu button{display:block;width:100%;padding:10px;text-align:left;color:var(--ink)!important;background:white!important;border:0!important;border-radius:6px}
+main{padding:10px 12px 24px}.channels{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:white;border:1px solid var(--line);border-radius:12px}
+.channel{min-height:44px;padding:6px 4px;border:0;font-size:.83rem;border-radius:8px;white-space:normal}
+.channel[aria-pressed="true"]{box-shadow:none}
+.card{border-radius:12px;box-shadow:none}
+.panel-head{padding:10px 12px}.panel-head h2{font-size:1.05rem}.panel-head p{font-size:.78rem}.panel-head button{min-height:44px;padding:6px 10px;font-size:.84rem}
+.panel-body{padding:8px 12px 12px}
+#buscar{margin:4px 0 8px;border-radius:8px}
+.inbox-filter{display:flex;align-items:center;gap:8px;margin:0 0 7px}.inbox-filter label{font-size:.82rem;white-space:nowrap}.inbox-filter select{min-width:0;flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px}
+.thread{min-height:63px;padding:9px 4px;gap:9px}.avatar{border-radius:50%}.thread-name{font-size:.96rem}.thread-preview{font-size:.83rem}.thread-meta{font-size:.75rem}
+.thread:has(.badge){background:#f0f8f4;border-left:0}.badge{font-size:.75rem}
+#semResultados{padding:16px 4px}.conversation-head{gap:6px;margin:4px 0 8px}.conversation-head h2{flex:1;min-width:0;font-size:1rem}
+.contact-menu{flex:0 0 auto;position:relative}.contact-menu summary{cursor:pointer;list-style:none;padding:8px;min-height:44px;font-size:1.3rem}.contact-menu summary::-webkit-details-marker{display:none}.contact-menu>div{position:absolute;right:0;z-index:4;background:white;border:1px solid var(--line);padding:6px;border-radius:10px;width:220px;box-shadow:0 4px 16px #14212e20}.contact-menu button{width:100%;margin:2px 0;text-align:left}
+@media(max-width:540px){main{padding:8px 8px 18px}.channel{font-size:.78rem;padding:5px 2px}.header-inner{flex-wrap:nowrap}.app-title{min-width:0}.panel-body{padding:8px 10px 10px}.conversation-head h2{flex:1 1 80px}.conversation-head>button{flex:0 0 auto;min-height:44px;padding:6px 9px}}
+/* Workspace: hierarquia visual, fila operacional e compositor compacto. */
+:root{--ink:#142c36;--muted:#526773;--line:#d9e3e8;--teal:#087b68;background:#edf3f5}
+body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750;letter-spacing:.035em}
+.channels{border-radius:14px;gap:4px;box-shadow:0 2px 8px #12384709}.channel{display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;font-size:.75rem;line-height:1.2;min-height:54px}
+.channel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabWhatsApp[aria-pressed="true"]{background:#e1f3ed;color:#075b51;border:0}
+#tabEmail[aria-pressed="true"]{background:#e6effd;color:#174ea6;border:0}
+#tabClientes[aria-pressed="true"],#tabExclusoes[aria-pressed="true"]{background:#e8eef1;color:#163645;border:0}
+.nav-count{font-size:.7rem;font-weight:750;background:#087b68;color:white;border-radius:10px;padding:2px 5px}
+.panel-head h2{font-size:1.13rem;font-weight:760}.panel-head button{background:#fff;border-color:var(--line)}
+.card{border-radius:16px;box-shadow:0 2px 12px #12384709}
+.queue-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.queue-tile{background:#f5f8f9;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 5px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:58px}
+.queue-tile strong{font-size:1.24rem;line-height:1.2;font-variant-numeric:tabular-nums}.queue-tile span{font-size:.71rem;font-weight:600;color:var(--muted);line-height:1.25}
+.queue-tile[aria-pressed="true"]{border-color:#087b68;background:#e9f6f1}.queue-tile[aria-pressed="true"] strong{color:#075b51}
+.queue-caption{font-size:.7rem;color:var(--muted);margin:-6px 0 10px}
+.inbox-filter{display:grid;grid-template-columns:1fr 1fr;gap:7px}.inbox-filter label{font-size:.72rem;color:var(--muted);display:block}.inbox-filter select{width:100%;font-size:.83rem;min-height:40px}
+.thread{grid-template-columns:42px minmax(0,1fr) auto;min-height:69px}.thread .avatar{background:#e2eeed;color:#1c645c}.thread-name{font-weight:750}.thread-preview{margin-top:1px}.thread-context{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;color:#47616f;margin-top:2px}
+.thread[data-state="PENDENTE"] .thread-context{color:#8a511c}.thread[data-state="EM_ATENDIMENTO"] .thread-context{color:#146c43}
+.attendance-disclosure{padding:8px 10px!important;border:1px solid var(--line)!important;background:#f8fbfb;border-radius:10px!important}
+.attendance-disclosure summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:.81rem}.attendance-disclosure summary::after{content:"⌄";font-size:1rem}.attendance-disclosure[open] summary::after{content:"⌃"}.attendance-disclosure #atendimentoStatus{margin:0;font-weight:650}
+#mensagens{background:#edf4f2;min-height:120px;max-height:min(58dvh,650px);border-radius:12px}
+#resposta{background:white;position:sticky;bottom:0;z-index:2;padding:8px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#resposta textarea{margin:4px 0 7px;border-radius:10px;min-height:58px}
+.compose-footer{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.compose-footer select{flex:1;min-width:0;max-width:220px;min-height:44px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px;color:var(--ink);font:inherit;font-size:.8rem}
+#enviar{min-height:44px;flex:none;background:#087b68;padding:8px 16px;border-radius:10px}
+@media(min-width:900px){#inbox[style*="block"]{display:grid!important;grid-template-columns:176px minmax(0,1fr);gap:18px;align-items:start}.channels{grid-template-columns:1fr;position:sticky;top:12px;margin:0;padding:6px}.channel{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.9rem;padding:11px}.queue-tile{padding:10px 14px}.queue-tile span{font-size:.82rem}.panel-body{padding:12px 18px}.thread{padding:10px 9px}}
+@media(max-width:540px){.channel{min-height:50px}.queue-tile strong{font-size:1.12rem}.queue-tile span{font-size:.7rem}.panel-head h2{font-size:1.04rem}}
+/* Recebidos: visualização sob demanda usando a API compartilhada existente. */
+.media-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.media-actions button{font-size:.79rem;min-height:44px;padding:6px 9px}
+.msg>.exclude{min-height:44px;background:transparent;border:0;color:#8a4845;font-size:.72rem;padding:4px 7px;margin-top:3px}
+#anexoDialog{border:1px solid var(--line);border-radius:16px;padding:14px;width:min(94vw,720px);max-height:90dvh;overflow:auto;color:var(--ink);background:#fff}
+#anexoDialog::backdrop{background:#102f44b0}
+.anexo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#anexoNome{overflow-wrap:anywhere;min-width:0;font-size:1rem}
+#anexoImagem{display:block;max-width:100%;max-height:65dvh;object-fit:contain;margin:12px auto}
+#anexoBaixar{display:inline-block;color:#075b51;text-decoration:underline;padding:12px 4px;overflow-wrap:anywhere}
+/* Vínculos de atendimento: referências existentes, sem criar cadastros. */
+#vinculosPainel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#f8fbfb}
+#vinculosPainel summary{cursor:pointer;font-size:.82rem;font-weight:650;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+#vinculosPainel summary::after{content:"⌄"}#vinculosPainel[open] summary::after{content:"⌃"}
+#vinculosPainel select{width:100%;min-height:44px;background:white;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;color:var(--ink)}
+#vinculosPainel label{margin:8px 0 3px;font-size:.8rem}#vinculosLista{font-size:.83rem;padding-left:18px;overflow-wrap:anywhere}
+#vinculosPainel .link-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* Referências de pedidos identificadas no texto, nunca confirmadas automaticamente. */
+#referenciasPedidos{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfb}
+#referenciasPedidos summary{font-size:.82rem;font-weight:650;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+#referenciasPedidos summary::after{content:"⌄"}#referenciasPedidos[open] summary::after{content:"⌃"}
+#referenciasLista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#referenciasLista span{background:#e8f0f3;color:#193b4c;padding:5px 8px;border-radius:6px;font-size:.8rem;overflow-wrap:anywhere}
+#referenciasPedidos a{display:inline-block;min-height:44px;padding:10px 2px;color:#075b51;font-weight:650;text-decoration:underline;font-size:.85rem}
+/* Seletor nativo da galeria, sem forçar captura pela câmera. */
+#galeriaPainel{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f8fbfb}
+#galeriaPreview{display:block;max-width:100%;max-height:32dvh;object-fit:contain;margin:6px auto;border-radius:8px}
+#galeriaLegenda{width:100%;margin:6px 0}#galeriaEscolher,#galeriaEnviar,#galeriaRemover{min-height:44px}
+.galeria-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -116,8 +196,7 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
   <div class="header-inner">
     <img src="./icons/forte-atende-192.png" width="48" height="48" alt="">
     <div class="app-title"><h1>FORTE ATENDE</h1><p>Central de atendimento</p></div>
-    <a id="integracoesLink" href="./integracoes.html" hidden style="color:inherit">Integrações</a>
-    <button id="sair" type="button" hidden>Sair</button>
+    <details class="header-menu"><summary aria-label="Menu de configurações">⋮</summary><div><a id="integracoesLink" href="./integracoes.html" hidden>Integrações</a><button id="sair" type="button" hidden>Sair</button></div></details>
   </div>
 </header>
 <main>
@@ -135,10 +214,10 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
   </section>
   <section id="inbox" aria-label="Caixa de atendimento">
     <nav class="channels" aria-label="Canais">
-      <button id="tabWhatsApp" class="channel" type="button" aria-pressed="true" aria-controls="whatsapp">WhatsApp</button>
-      <button id="tabEmail" class="channel" type="button" aria-pressed="false" aria-controls="email">E-mail</button>
-      <button id="tabClientes" class="channel" type="button" aria-pressed="false" aria-controls="clientes">Clientes</button>
-      <button id="tabExclusoes" class="channel" type="button" aria-pressed="false" aria-controls="exclusoes">Caixa de Exclusões</button>
+      <button id="tabWhatsApp" class="channel" type="button" aria-pressed="true" aria-controls="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.3-4A8 8 0 1 1 20 11.5Z"/><path d="M9 9h6m-6 4h4"/></svg><span>WhatsApp</span><span id="navUnread" class="nav-count" hidden></span></button>
+      <button id="tabEmail" class="channel" type="button" aria-pressed="false" aria-controls="email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>E-mail</span></button>
+      <button id="tabClientes" class="channel" type="button" aria-pressed="false" aria-controls="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span>Clientes</span></button>
+      <button id="tabExclusoes" class="channel" type="button" aria-pressed="false" aria-controls="exclusoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg><span>Exclusões</span></button>
     </nav>
     <section id="whatsapp" class="card" aria-labelledby="waTitle">
       <header class="panel-head">
@@ -147,23 +226,19 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
       </header>
       <div class="panel-body">
         <p id="status" role="status" class="status"></p>
-        <div id="listaWhatsApp">
-          <input id="buscar" type="search" aria-label="Buscar nas conversas carregadas" placeholder="Buscar conversas" autocomplete="off">
+        <div id="listaWhatsApp"><div class="queue-summary" aria-label="Atalhos da fila carregada"><button type="button" class="queue-tile" data-queue="" aria-pressed="true"><strong id="queueAll">—</strong><span>Todas</span></button><button type="button" class="queue-tile" data-queue="unread" aria-pressed="false"><strong id="queueUnread">—</strong><span>Não lidas</span></button><button type="button" class="queue-tile" data-queue="PENDENTE" aria-pressed="false"><strong id="queuePending">—</strong><span>Aguardando</span></button></div><p class="queue-caption" id="queueCaption">Aguardando sincronização da fila</p>
+          <input id="buscar" type="search" aria-label="Buscar nas conversas carregadas" placeholder="Nome, telefone ou mensagem" autocomplete="off"><div class="inbox-filter"><div><label for="filtroConversas">Situação</label><select id="filtroConversas"><option value="">Todas</option><option value="unread">Não lidas</option><option value="PENDENTE">Aguardando atendimento</option><option value="EM_ATENDIMENTO">Em atendimento</option><option value="AGUARDANDO_CLIENTE">Aguardando cliente</option><option value="RESOLVIDA">Finalizadas</option></select></div><div><label for="filtroSetor">Setor</label><select id="filtroSetor"><option value="">Todos</option><option value="VENDAS">Vendas</option><option value="FINANCEIRO">Financeiro</option><option value="FISCAL">Fiscal</option><option value="PEDIDOS">Pedidos</option><option value="FRETES">Fretes</option><option value="unassigned">Sem setor</option></select></div></div>
           <div id="conversas"></div>
-          <p id="semResultados" class="status" hidden>Nenhuma conversa encontrada nas mensagens carregadas.</p>
+          <p id="semResultados" class="status" hidden>Nenhuma conversa encontrada nesta seleção das conversas carregadas.</p>
           <button id="mais" class="quiet" type="button" hidden>Carregar mais conversas</button>
         </div>
         <section id="conversa" aria-labelledby="contato" hidden>
           <div class="conversation-head">
             <button id="voltar" class="quiet" type="button">Voltar</button>
             <h2 id="contato"></h2>
-            <button id="localizarClienteConversa" class="quiet" type="button">Buscar no FORTE OP</button>
-            <button id="salvarContato" class="quiet" type="button">Salvar contato</button>
-            <button id="descartarContato" class="quiet" type="button">Descartar</button>
-            <button id="bloquearContato" class="exclude" type="button">Bloquear marketing</button>
+            <details class="contact-menu"><summary aria-label="Mais opções da conversa">⋮</summary><div><button id="localizarClienteConversa" class="quiet" type="button">Buscar no FORTE OP</button><button id="salvarContato" class="quiet" type="button">Salvar contato</button><button id="descartarContato" class="quiet" type="button">Descartar</button><button id="bloquearContato" class="exclude" type="button">Bloquear marketing</button></div></details>
           </div>
-          <div id="atendimentoPainel" style="border:1px solid var(--border,#ddd);border-radius:10px;padding:10px;margin:8px 0">
- <p id="atendimentoStatus" role="status">Conferindo atendimento…</p>
+          <details id="atendimentoPainel" class="attendance-disclosure" style="margin:8px 0"><summary><span id="atendimentoStatus" role="status">Conferindo atendimento…</span></summary>
  <label for="atendimentoSetor">Setor</label>
  <select id="atendimentoSetor" aria-label="Setor do atendimento" style="width:100%;padding:9px"><option value="">Não definido</option><option value="VENDAS">Vendas e orçamentos</option><option value="FINANCEIRO">Financeiro e boletos</option><option value="FISCAL">Notas fiscais</option><option value="PEDIDOS">Pedidos e fornecedores</option><option value="FRETES">Fretes e carregamentos</option></select>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
@@ -175,14 +250,16 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
  <button id="atendimentoTransferir" class="quiet" type="button" hidden>Transferir</button>
  </div>
  <div id="atendimentoTransferencia" hidden><label for="atendimentoDestino">Novo responsável</label><select id="atendimentoDestino" style="width:100%;padding:9px"></select><button id="atendimentoConfirmarTransferencia" type="button">Confirmar transferência</button></div>
- </div>
+ </details>
+ <details id="referenciasPedidos"><summary><span id="referenciasTitulo">PEDIDOS FT · referências</span></summary><p class="muted">Números mencionados nas mensagens recebidas e visíveis. Não são confirmações de pedidos.</p><div id="referenciasLista"></div><a href="https://pedidos-ft.onrender.com" target="_blank" rel="noopener noreferrer">Abrir PEDIDOS FT (acesso próprio) ↗</a></details><details id="vinculosPainel"><summary><span id="vinculosResumo">Vínculos operacionais</span></summary><ul id="vinculosLista"></ul><div id="vinculosEditor" hidden><label for="vinculoTipo">Tipo de registro existente</label><select id="vinculoTipo"><option value="cliente">Cliente</option><option value="motorista">Motorista</option><option value="fornecedor">Fornecedor</option><option value="carga">Carga / ordem no FORTE OP</option><option value="compra">Compra / pedido fornecedor</option><option value="venda">Venda</option><option value="orcamento">Orçamento</option></select><div class="link-actions"><button id="vinculoConsultar" type="button" class="quiet">Consultar registros</button></div><label for="vinculoBusca">Filtrar registros consultados</label><input id="vinculoBusca" type="search" placeholder="Nome ou número do registro" autocomplete="off"><label for="vinculoRegistro">Registro</label><select id="vinculoRegistro"><option value="">Consulte os registros primeiro</option></select><div class="link-actions"><button id="vinculoGravar" type="button" disabled>Vincular conversa</button></div></div><p class="status" id="vinculoStatus" role="status"></p></details>
  <button id="historicoAntigo" class="quiet" type="button" hidden>Carregar mensagens antigas</button>
           <div id="mensagens" role="region" aria-label="Histórico de mensagens" tabindex="0"></div>
           <p id="janelaWhatsApp"></p>
+          <section id="galeriaArea" hidden><button id="galeriaEscolher" type="button" class="quiet">＋ Anexar foto da galeria</button><input id="galeriaArquivo" type="file" accept="image/jpeg,image/png" hidden><div id="galeriaPainel" hidden><img id="galeriaPreview" alt="Prévia da imagem a enviar"><label for="galeriaLegenda">Legenda (opcional)</label><textarea id="galeriaLegenda" maxlength="1024" rows="2"></textarea><div class="galeria-actions"><button id="galeriaEnviar" type="button">Enviar foto</button><button id="galeriaRemover" type="button" class="quiet">Remover</button></div></div><p id="galeriaStatus" role="status" class="status"></p></section>
           <form id="resposta" hidden>
             <label for="texto">Sua resposta</label>
             <textarea id="texto" maxlength="3980" rows="2" required></textarea>
-            <button id="enviar" type="submit">Enviar pelo WhatsApp</button>
+            <div class="compose-footer"><select id="respostaRapida" aria-label="Inserir resposta rápida"><option value="">Respostas rápidas</option><option value="Olá! Como podemos ajudar?">Saudação</option><option value="Por gentileza, informe os dados necessários para conferirmos sua solicitação.">Solicitar dados</option><option value="Estamos conferindo sua solicitação.">Em conferência</option><option value="Agradecemos o contato com a Forte Atacarejo.">Agradecimento</option></select><button id="enviar" type="submit">Enviar</button></div>
           </form>
           <p id="statusConversa" role="status" class="status"></p>
         </section>
@@ -239,6 +316,7 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
     </section>
   </section>
 </main>
+<dialog id="anexoDialog" aria-labelledby="anexoNome"><div class="anexo-head"><h2 id="anexoNome">Anexo recebido</h2><button id="anexoFechar" class="quiet" type="button">Fechar</button></div><p id="anexoInfo" class="muted" role="status"></p><img id="anexoImagem" alt="Imagem recebida no WhatsApp" hidden><a id="anexoBaixar" hidden download>Baixar arquivo</a></dialog>
 <dialog id="clienteEnvio" aria-labelledby="clienteEnvioTitulo">
   <h2 id="clienteEnvioTitulo">Enviar mensagem</h2>
   <p id="clienteEnvioNome" class="muted"></p>
@@ -310,7 +388,7 @@ const readRequests = new Map();
 let badgeEpoch = 0;
 let badgeRefreshing = false;
 function applyInboxUnread(page) {
-  if (Number.isSafeInteger(page?.unread) && page.unread >= 0) void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(page.unread);
+  if (Number.isSafeInteger(page?.unread) && page.unread >= 0) { $("navUnread").textContent = String(page.unread); $("navUnread").hidden = page.unread === 0; void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(page.unread); }
 }
 const controls = ["atendimentoAssumir","atendimentoMenu","atendimentoAguardar","atendimentoFechar","atendimentoReabrir","atendimentoTransferir","atendimentoConfirmarTransferencia","atendimentoSetor","atualizar", "sair", "enviar", "mais", "voltar", "emailEnviar", "emailAtualizar", "emailMais", "emailVoltar", "tabWhatsApp", "tabEmail", "tabClientes", "tabExclusoes", "pesquisarCliente", "exclusoesAtualizar", "emailExcluir", "historicoAntigo"];
 
@@ -391,9 +469,17 @@ const normalize = value => value.toLocaleLowerCase("pt-BR").normalize("NFD").rep
 function filterList() {
   const query = normalize($("buscar").value.trim());
   const rows = Array.from($("conversas").children);
-  for (const row of rows) row.hidden = !row.dataset.search.includes(query);
-  $("semResultados").hidden = !query || rows.some(row => !row.hidden);
+  const filter = $("filtroConversas").value;
+  const sector = $("filtroSetor").value;
+  for (const row of rows) row.hidden = !row.dataset.search.includes(query) || (filter === "unread" ? row.dataset.unread !== "true" : Boolean(filter && row.dataset.state !== filter)) || Boolean(sector && row.dataset.sector !== (sector === "unassigned" ? "" : sector));
+  for(const tile of document.querySelectorAll("[data-queue]")) tile.setAttribute("aria-pressed",String(tile.dataset.queue === filter));
+  $("semResultados").hidden = !(query || filter || sector || rows.length) || rows.some(row => !row.hidden);
 }
+
+$("filtroConversas").addEventListener("change", filterList);
+$("filtroSetor").addEventListener("change",filterList);
+for(const tile of document.querySelectorAll("[data-queue]")) tile.addEventListener("click",()=>{$("filtroConversas").value=tile.dataset.queue;filterList();});
+$("respostaRapida").addEventListener("change",()=>{const select=$("respostaRapida"),field=$("texto");if(select.value&&!busy&&selected&&!$("resposta").hidden&&!pending){const draft=field.value.trim();const next=draft?draft+"\n"+select.value:select.value;if(next.length<=field.maxLength){field.value=next;field.focus();}}select.value="";});
 
 function conversationRow(title, preview, date, unread = 0) {
   const button = t("button", "");
@@ -445,6 +531,8 @@ async function showList(reset = true, version = null, ready = null) {
     threadSnapshot = "";
     loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
     selected = null;
+    resetGallery();
+    resetLinkEditor();
     $("conversa").hidden = true;
     $("resposta").hidden = true;
     $("mensagens").replaceChildren();
@@ -456,15 +544,20 @@ async function showList(reset = true, version = null, ready = null) {
   for (const thread of allowedThreads) {
     const title = contactName(thread);
     const preview = previewFor(thread);
-    const button = conversationRow(title, [attendanceLabel(thread.state),thread.assignedName,preview].filter(Boolean).join(" · "), thread.lastAt, thread.unread);
+    const button = conversationRow(title, preview || "Sem prévia disponível", thread.lastAt, thread.unread);
+    const context = t("span",[attendanceLabel(thread.state),thread.sector,thread.assignedName].filter(Boolean).join(" · "));context.className="thread-context";button.children[1].append(context);
     button.dataset.thread = thread.id;
-    button.dataset.search = normalize([title, thread.phone, preview].filter(Boolean).join(" "));
+    button.dataset.unread = String(Number(thread.unread) > 0);
+    button.dataset.state = thread.state || "PENDENTE";
+    button.dataset.sector = thread.sector || "";
+    button.dataset.search = normalize([title, thread.phone, preview,thread.assignedName,thread.sector].filter(Boolean).join(" "));
     button.onclick = () => exclusive(() => openThread(thread), $("statusConversa"));
     list.append(button);
   }
   offset += page.threads.length;
   listHasMore = offset < page.total;
   $("mais").hidden = !listHasMore;
+  const displayed=Array.from(list.children);$("queueAll").textContent=String(displayed.length);$("queueUnread").textContent=String(displayed.filter(row=>row.dataset.unread==="true").length);$("queuePending").textContent=String(displayed.filter(row=>row.dataset.state==="PENDENTE").length);$("queueCaption").textContent="Conversas carregadas e permitidas"+(listHasMore?" · carregue mais para ampliar a seleção":"");
   filterList();
 }
 
@@ -485,6 +578,88 @@ function renderAttendance(page){
  $("atendimentoTransferir").hidden=!page.canManage;
  if(!page.canManage)$("atendimentoTransferencia").hidden=true;
 }
+const linkTypes=Object.freeze({cliente:"Cliente",motorista:"Motorista",fornecedor:"Fornecedor",carga:"Carga / ordem FORTE OP",compra:"Compra",venda:"Venda",orcamento:"Orçamento"});
+let linkOptions=[];
+let linkScope=null;
+let linkLabels=new Map();
+function validLinkOptions(payload){
+ return Array.isArray(payload?.options)?payload.options.filter(x=>typeof x?.id==="string"&&x.id.length>0&&x.id.length<=200&&typeof x.label==="string").slice(0,1000):[];
+}
+function extractOrderReferences(messages){
+ const result=new Map();
+ for(const m of [...messages].reverse()){
+  if(m?.direction!=="IN"||typeof m.text!=="string")continue;
+  // Apenas números acompanhados de rótulos explícitos, não valores, CPF ou telefones avulsos.
+  const pattern=/\b(OS|ordem\s+de\s+servi[cç]o|pedido\s+(?:do\s+fornecedor|de\s+venda|de\s+compra)|pedido)\s*(?:n[º°o.]\s*)?(?:[:#-]\s*)?(\d{1,20})(?!\d|[.,]\d|\/\d|\s*[-/]\s*\d)/giu;
+  for(const match of m.text.matchAll(pattern)){
+   const type=/^(?:os|ordem)/i.test(match[1])?"OS":"Pedido";
+   const key=type+":"+match[2];
+   if(!result.has(key))result.set(key,{type,number:match[2]});
+   if(result.size>=20)return [...result.values()];
+  }
+ }
+ return [...result.values()];
+}
+function renderOrderReferences(messages){
+ const refs=extractOrderReferences(messages),list=$("referenciasLista");
+ $("referenciasTitulo").textContent="PEDIDOS FT · referências"+(refs.length?" ("+refs.length+")":"");
+ list.replaceChildren();
+ if(!refs.length)list.append(t("span","Nenhum número explícito nas mensagens carregadas."));
+ for(const ref of refs)list.append(t("span",ref.type+" "+ref.number));
+}
+function resetLinkEditor(){
+ $("referenciasPedidos").open=false;renderOrderReferences([]);
+ linkOptions=[];linkScope=null;linkLabels.clear();
+ $("vinculoBusca").value="";$("vinculoTipo").value="cliente";$("vinculoStatus").textContent="";
+ $("vinculoRegistro").replaceChildren(new Option("Consulte os registros primeiro",""));
+ $("vinculoGravar").disabled=true;$("vinculosLista").replaceChildren();
+ $("vinculosResumo").textContent="Vínculos operacionais";$("vinculosEditor").hidden=true;$("vinculosPainel").open=false;
+}
+function renderLinks(page){
+ const links=Array.isArray(page?.thread?.links)?page.thread.links.filter(l=>Object.hasOwn(linkTypes,l?.type)&&typeof l.id==="string"):[];
+ $("vinculosResumo").textContent="Vínculos operacionais"+(links.length?" · "+links.length:"");
+ const list=$("vinculosLista");list.replaceChildren();
+ for(const link of links) list.append(t("li",linkTypes[link.type]+" · "+(linkLabels.get(link.type+":"+link.id)||"ID "+link.id)));
+ if(!links.length)list.append(t("li","Nenhum vínculo registrado."));
+ $("vinculosEditor").hidden=page.canOperate!==true||page.thread.state==="RESOLVIDA";
+ if($("vinculosEditor").hidden)$("vinculoGravar").disabled=true;
+}
+function filterLinkOptions(){
+ const select=$("vinculoRegistro"),previous=select.value,term=normalize($("vinculoBusca").value.trim());
+ const options=linkOptions.filter(x=>normalize(x.label+" "+x.id).includes(term));
+ select.replaceChildren(new Option(options.length?"Selecione um registro":"Nenhum registro encontrado",""),...options.map(x=>new Option(x.label,x.id)));
+ if(options.some(x=>x.id===previous))select.value=previous;
+ updateLinkButton();
+}
+function updateLinkButton(){
+ $("vinculoGravar").disabled=busy||!linkScope||linkScope.threadId!==selected||linkScope.type!==$("vinculoTipo").value||attendancePage?.canOperate!==true||attendancePage?.thread?.state==="RESOLVIDA"||!linkOptions.some(x=>x.id===$("vinculoRegistro").value);
+}
+$("vinculoTipo").onchange=()=>{linkScope=null;linkOptions=[];filterLinkOptions();$("vinculoStatus").textContent="Consulte o tipo selecionado."};
+$("vinculoBusca").oninput=filterLinkOptions;
+$("vinculoRegistro").onchange=updateLinkButton;
+$("vinculoConsultar").onclick=()=>exclusive(async()=>{
+ const threadId=selected,type=$("vinculoTipo").value;
+ if(!threadId||attendancePage?.canOperate!==true||attendancePage.thread.state==="RESOLVIDA"||!Object.hasOwn(linkTypes,type))return;
+ linkScope=null;linkOptions=[];filterLinkOptions();
+ const payload=await callInbox("INBOX_OPTIONS",{type});
+ if(selected!==threadId||$("vinculoTipo").value!==type)return;
+ linkOptions=validLinkOptions(payload);
+ linkScope={threadId,type};
+ for(const x of linkOptions)linkLabels.set(type+":"+x.id,x.label);
+ filterLinkOptions();renderLinks(attendancePage);
+ $("vinculoStatus").textContent=linkOptions.length+" registro(s) retornado(s) pelo FORTE OP (até 1.000).";
+},$("vinculoStatus")).then(updateLinkButton);
+$("vinculoGravar").onclick=()=>{
+ const scope=linkScope,record=linkOptions.find(x=>x.id===$("vinculoRegistro").value);
+ if(busy||!scope||scope.threadId!==selected||scope.type!==$("vinculoTipo").value||!record||attendancePage?.canOperate!==true||attendancePage.thread.state==="RESOLVIDA")return;
+ if(attendancePage.thread.links?.some(l=>l.type===scope.type&&l.id===record.id)){$("vinculoStatus").textContent="Vínculo já registrado.";return;}
+ if(!confirm("Vincular a conversa ao registro existente: "+record.label+"? Nenhum pedido ou cadastro será criado."))return;
+ return exclusive(async()=>{
+  await callInbox("INBOX_UPDATE",{threadId:scope.threadId,link:{type:scope.type,id:record.id}});
+  await showThread(scope.threadId);
+  $("vinculoStatus").textContent="Vínculo registrado na conversa.";
+ },$("vinculoStatus")).then(updateLinkButton);
+};
 function updateAttendance(fields){
  const threadId=selected;if(!threadId)return;
  return exclusive(async()=>{await callInbox("INBOX_UPDATE",{threadId,...fields});await showThread(threadId);},$("statusConversa"));
@@ -515,7 +690,8 @@ $("atendimentoTransferir").onclick=()=>exclusive(async()=>{
 },$("statusConversa"));
 $("atendimentoConfirmarTransferencia").onclick=()=>{if($("atendimentoDestino").value&&confirm("Transferir este atendimento?")){ $("atendimentoTransferencia").hidden=true;updateAttendance({transferTo:$("atendimentoDestino").value});}};
 async function openThread(thread) {
-  attendancePage=null;$("atendimentoTransferencia").hidden=true;
+  resetGallery();
+  resetLinkEditor();attendancePage=null;$("atendimentoTransferencia").hidden=true;$("atendimentoPainel").open=false;$("atendimentoStatus").textContent="Conferindo atendimento…";
   selected = thread.id;
   selectedPhone = thread.phone || "";
   threadSnapshot = "";
@@ -531,6 +707,112 @@ async function openThread(thread) {
   await showThread(thread.id);
 }
 
+// Não salvar mídia ou histórico em cache/localStorage. Apenas Blob temporário por diálogo.
+let attachmentUrl = "";
+let attachmentEpoch = 0;
+function releaseAttachment() {
+  attachmentEpoch++;
+  $("anexoImagem").removeAttribute("src");
+  $("anexoImagem").hidden=true;
+  $("anexoBaixar").removeAttribute("href");
+  $("anexoBaixar").hidden=true;
+  if(attachmentUrl) URL.revokeObjectURL(attachmentUrl);
+  attachmentUrl="";
+}
+function closeAttachment(){
+  if($("anexoDialog").open) $("anexoDialog").close();
+  releaseAttachment();
+}
+$("anexoDialog").addEventListener("close",()=>{if(!$("anexoDialog").open)releaseAttachment();});
+$("anexoFechar").onclick=closeAttachment;
+let galleryFile=null,galleryUrl="",galleryCommand=null,galleryEpoch=0;
+function validGallerySelection(file){
+ return !!file&&["image/jpeg","image/png"].includes(file.type)&&file.size>0&&file.size<=5*1024*1024;
+}
+function resetGallery(){
+ galleryEpoch++;
+ if(galleryUrl)URL.revokeObjectURL(galleryUrl);
+ galleryUrl="";galleryFile=null;galleryCommand=null;
+ $("galeriaArquivo").value="";$("galeriaLegenda").value="";$("galeriaLegenda").readOnly=false;
+ $("galeriaPreview").removeAttribute("src");$("galeriaPainel").hidden=true;$("galeriaStatus").textContent="";
+}
+function galleryAllowed(){
+ return selected&&attendancePage?.thread?.id===selected&&attendancePage?.galleryEnabled===true&&attendancePage?.canReply===true&&attendancePage.thread.state!=="RESOLVIDA";
+}
+function syncGallery(){
+ $("galeriaArea").hidden=!galleryAllowed();
+ if(!galleryAllowed()&&galleryFile)resetGallery();
+}
+$("galeriaEscolher").onclick=()=>{if(!busy&&galleryAllowed()&&!galleryCommand)$("galeriaArquivo").click();};
+$("galeriaArquivo").onchange=()=>{
+ if(busy||!galleryAllowed()||galleryCommand){$("galeriaArquivo").value="";return;}
+ const file=$("galeriaArquivo").files?.[0];if(!file)return;
+ resetGallery();
+ if(!validGallerySelection(file)){$("galeriaStatus").textContent="Selecione uma foto JPEG ou PNG de até 5 MB.";return;}
+ galleryFile=file;galleryUrl=URL.createObjectURL(file);$("galeriaPreview").src=galleryUrl;$("galeriaPainel").hidden=false;
+ $("galeriaStatus").textContent="Confira a foto antes de enviar.";
+};
+$("galeriaRemover").onclick=()=>{if(!busy&&!galleryCommand)resetGallery();};
+async function encodeGallery(file){
+ const data=new Uint8Array(await file.arrayBuffer());let binary="";
+ for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));
+ return btoa(binary);
+}
+$("galeriaEnviar").onclick=()=>{
+ if(busy||!galleryAllowed()||!galleryFile||pending)return;
+ const threadId=selected,file=galleryFile,epoch=galleryEpoch,text=$("galeriaLegenda").value.trim();
+ if(!galleryCommand){if(!confirm("Enviar esta foto para "+$("contato").textContent+"?"))return;galleryCommand={threadId,text,commandId:crypto.randomUUID()};}
+ if(galleryCommand.threadId!==threadId)return;
+ const command=galleryCommand;$("galeriaLegenda").readOnly=true;
+ return exclusive(async()=>{
+  $("galeriaStatus").textContent="Enviando foto…";
+  const base64=await encodeGallery(file);
+  if(epoch!==galleryEpoch||selected!==threadId||!galleryAllowed())throw Error("Conversa alterada; envio cancelado.");
+  let result;
+  try{result=await callInbox("INBOX_REPLY_MEDIA",{...command,media:{mime:file.type,base64}});}
+  catch(e){throw Error("Envio não confirmado. Atualize a conversa; a próxima tentativa reutiliza o mesmo identificador. "+e.message);}
+  const state=result.message?.state;
+  if(["SENT","DELIVERED","READ"].includes(state)){resetGallery();$("galeriaStatus").textContent="Foto aceita pelo WhatsApp."; }
+  else if(state==="FAILED"){galleryCommand=null;$("galeriaLegenda").readOnly=false;$("galeriaStatus").textContent="Foto não enviada. Confira antes de tentar novamente.";}
+  else $("galeriaStatus").textContent="Resultado incerto. Confira o histórico antes de tentar novamente.";
+  await showThread(threadId);
+ },$("galeriaStatus"));
+};
+function prepareReceivedAttachment(file) {
+  const limit=8*1024*1024;
+  const encoded=file?.base64;
+  if(typeof encoded!=="string"||!encoded.length||encoded.length>Math.ceil(limit/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error("Anexo inválido ou acima de 8 MB.");
+  const binary=atob(encoded);
+  if(binary.length>limit)throw Error("Anexo acima de 8 MB.");
+  const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+  const mime=String(file.mime||"").toLowerCase().split(";")[0].trim();
+  const imageTypes=["image/jpeg","image/png","image/webp","image/gif"];
+  const image=imageTypes.includes(mime);
+  const safeName=String(file.filename||"anexo").replace(/[\\/\u0000-\u001f\u007f]/g,"_").trim().slice(0,180)||"anexo";
+  // Tipos ativos (HTML/SVG) nunca são renderizados; download como bytes.
+  return {blob:new Blob([bytes],{type:image?mime:"application/octet-stream"}),image,filename:safeName};
+}
+async function openReceivedAttachment(threadId,messageId){
+  if(selected!==threadId||busy||$("anexoDialog").open)return;
+  releaseAttachment();
+  const epoch=attachmentEpoch;
+  $("anexoNome").textContent="Anexo recebido";
+  $("anexoInfo").textContent="Consultando arquivo no WhatsApp…";
+  $("anexoDialog").showModal();
+  try{
+    const file=await callInbox("INBOX_MEDIA",{threadId,messageId});
+    if(epoch!==attachmentEpoch||selected!==threadId||!$("anexoDialog").open)return;
+    const prepared=prepareReceivedAttachment(file);
+    attachmentUrl=URL.createObjectURL(prepared.blob);
+    $("anexoNome").textContent=prepared.filename;
+    $("anexoBaixar").href=attachmentUrl;
+    $("anexoBaixar").download=prepared.filename;
+    $("anexoBaixar").hidden=false;
+    $("anexoInfo").textContent=prepared.image?"Imagem recebida.":"Arquivo disponível para download seguro.";
+    if(prepared.image){$("anexoImagem").src=attachmentUrl;$("anexoImagem").hidden=false;}
+  }catch(error){if(epoch===attachmentEpoch&&$("anexoDialog").open)$("anexoInfo").textContent=error.message||"Anexo indisponível.";}
+}
+
 async function showThread(threadId, version = null) {
   const page = await callInbox("INBOX_MESSAGES", { threadId });
   if (selected !== threadId || (version !== null && version !== viewVersion)) return;
@@ -538,6 +820,9 @@ async function showThread(threadId, version = null) {
   $("contato").textContent = contactName(page.thread);
   selectedPhone = page.thread.phone || selectedPhone;
   renderAttendance(page);
+  syncGallery();
+  if(galleryCommand&&page.messages.some(m=>m.id==='reply:'+galleryCommand.commandId&&['SENT','DELIVERED','READ','FAILED'].includes(m.state))){resetGallery();}
+  renderLinks(page);
   void markRead(threadId, page).catch(() => {
     if (selected === threadId && !$("statusConversa").textContent) {
       $("statusConversa").textContent = "Não foi possível marcar como lida. A caixa tentará novamente.";
@@ -550,7 +835,8 @@ async function showThread(threadId, version = null) {
   const visibleMessages = [...loadedMessages.values()]
     .sort((a,b) => String(a.at).localeCompare(String(b.at)) || String(a.id).localeCompare(String(b.id)))
     .filter(message => !exclusions.has(exclusionKey("whatsapp", message.id)));
-  const snapshot = JSON.stringify([page.canReply, page.thread.state, olderHasMore, visibleMessages.map(message => [message.id, message.at, message.state, message.rating])]);
+  renderOrderReferences(visibleMessages);
+  const snapshot = JSON.stringify([page.canReply, page.thread.state, olderHasMore, visibleMessages.map(message => [message.id, message.at, message.state, message.rating,message.mediaId,message.text])]);
   if (snapshot === threadSnapshot) return;
   const shouldScroll = !threadSnapshot || $("mensagens").scrollHeight - $("mensagens").scrollTop - $("mensagens").clientHeight < 80;
   threadSnapshot = snapshot;
@@ -566,6 +852,12 @@ async function showThread(threadId, version = null) {
     const state = message.direction === "OUT" ? [delivery[message.state],message.rating ? "Avaliação: "+message.rating.score+"/5" : ""].filter(Boolean).join(" · ") : "";
     card.append(t("small", [label, date, state].filter(Boolean).join(" · ")),
       t("p", message.text || (message.mediaId ? "Anexo de WhatsApp" : "Mensagem de WhatsApp")));
+    if(message.mediaId){
+      const actions=t("div","");actions.className="media-actions";
+      const open=t("button","Abrir anexo");open.type="button";open.className="quiet";
+      open.onclick=()=>openReceivedAttachment(threadId,message.id);
+      actions.append(open);card.append(actions);
+    }
     const remove = t("button", "Excluir");
     remove.type = "button";
     remove.className = "exclude";
@@ -623,7 +915,7 @@ async function load() {
   $("inbox").style.display = session ? "block" : "none";
   $("sair").hidden = !session;
   $("integracoesLink").hidden = !session;
-  if (!session) void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(0);
+  if (!session) applyInboxUnread({unread:0});
   if (session) await exclusive(async () => {
     await showList(true, null, loadExclusions().catch(() => {}));
   }, $("status"));
@@ -632,6 +924,7 @@ async function load() {
 $("resposta").addEventListener("submit", event => {
   event.preventDefault();
   if (!selected || busy) return;
+  if(galleryCommand){$("statusConversa").textContent="Confira o envio pendente da foto antes de responder.";return;}
   const text = $("texto").value.trim();
   if (!text) return;
   const threadId = selected;
@@ -769,6 +1062,8 @@ async function openEmail(uid, expected = null) {
 }
 
 function selectChannel(channel) {
+  closeAttachment();
+  if(channel!=="whatsapp")resetGallery();
   viewVersion += 1;
   $("whatsapp").hidden = channel !== "whatsapp";
   $("email").hidden = channel !== "email";
@@ -934,7 +1229,10 @@ function contactPhoneKey(phone) {
 }
 const contactModeration = new Map();
 async function loadContactModeration() {
- const {items} = await callEmail("CONTACT_MODERATION_LIST");
+ let items;
+ try { ({items} = await callEmail("CONTACT_MODERATION_LIST")); }
+ catch (error) { throw Error("Não foi possível conferir os contatos bloqueados: " + error.message + " — confira a versão da integração de atendimento."); }
+ if (!Array.isArray(items)) throw Error("A integração não retornou a lista de contatos bloqueados.");
  contactModeration.clear();
  for (const item of items) contactModeration.set(item.telefone_e164,item);
  return items;
@@ -1105,8 +1403,11 @@ $("atualizar").onclick = () => exclusive(
 $("mais").onclick = () => exclusive(() => showList(false), $("status"));
 $("historicoAntigo").onclick = () => exclusive(loadOlderWhatsApp, $("statusConversa"));
 $("voltar").onclick = () => {
+  closeAttachment();
+  resetGallery();
   viewVersion += 1;
   selected = null;
+  resetLinkEditor();
   threadSnapshot = "";
   $("conversa").hidden = true;
   $("listaWhatsApp").hidden = false;
@@ -1120,6 +1421,8 @@ $("sair").onclick = () => exclusive(async () => {
   badgeEpoch += 1;
   void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(0);
   pending = selected = null;
+  resetGallery();
+  resetLinkEditor();
   threadSnapshot = listSnapshot = "";
   loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
   emailPending = null;
@@ -1134,6 +1437,7 @@ $("sair").onclick = () => exclusive(async () => {
   $("clientesStatus").textContent = "";
   $("buscaCliente").value = "";
   $("buscar").value = "";
+  $("filtroConversas").value="";$("filtroSetor").value="";$("respostaRapida").value="";applyInboxUnread({unread:0});for(const id of ["queueAll","queueUnread","queuePending"])$(id).textContent="—";$("queueCaption").textContent="Aguardando sincronização da fila";
   $("semResultados").hidden = true;
   $("sair").hidden = true;
   offset = 0;

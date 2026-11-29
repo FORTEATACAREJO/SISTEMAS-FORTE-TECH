@@ -48,12 +48,12 @@ label{font-weight:700;display:block;margin:15px 0 6px}
 footer{margin-top:22px;color:#758a95;font-size:12px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.grid{grid-template-columns:1fr}nav{padding:14px}.brand{font-size:19px}main{padding:17px 14px 35px}h1{font-size:23px}.plugin{padding:16px}.titlebar{align-items:flex-start}}
-</style></head><body>
+[hidden]{display:none!important}.catalog-tools{display:flex;gap:8px;align-items:center;margin:12px 0}.catalog-tools input{flex:1;min-width:0}.catalog-tools button{min-height:44px;white-space:nowrap}.tabs{gap:6px;margin:8px 0 16px}.tab{padding:8px 12px;font-size:.83rem;min-height:42px}.plugin .description{min-height:0}.plugin .symbol{width:42px;height:42px;border-radius:10px;font-size:21px;background:#123847}.plugin .top{align-items:center}.plugin[data-stage="planned"] .symbol{background:#586b78}.plugin{padding:15px;gap:8px;box-shadow:none}.notice{background:white;color:var(--ink);border-color:var(--line);font-size:.86rem}.plugin .tag{white-space:normal;text-align:center}.catalog-empty{padding:22px;color:var(--muted);text-align:center}@media(max-width:620px){nav{padding:9px 12px}.brand{font-size:16px}.back{font-size:.8rem}.grid{gap:9px}.plugin{padding:12px}.catalog-tools{gap:6px}main{padding:12px 10px 24px}}</style></head><body>
 <header><nav><div class="brand">FORTE ATENDE<small>PLUGINS & INTEGRAÇÕES</small></div><a class="back" href="./painel.html">← Voltar ao painel</a></nav></header>
 <main><div class="titlebar"><div><h1>Conectar canais e aplicativos</h1><p class="muted">Adicione quantas contas forem necessárias, com dados separados por empresa.</p></div><span class="tag warn" id="generalStatus">Ambiente de homologação</span></div>
 <div class="notice"><strong id="providerStatus">Autorização de provedores indisponível.</strong> Use apenas dados fictícios neste ambiente de homologação.</div>
 <p id="apiStatus" class="summary" role="status">Verificando o cadastro de plugins…</p>
-<div class="tabs" role="group" aria-label="Filtrar plugins"><button class="tab" data-filter="all" aria-pressed="true">Todos</button><button class="tab" data-filter="email" aria-pressed="false">E-mails</button><button class="tab" data-filter="whatsapp" aria-pressed="false">WhatsApp Business</button></div>
+<div class="catalog-tools"><input id="catalogSearch" type="search" aria-label="Pesquisar plugins" placeholder="Pesquisar canal, aplicativo ou sistema"><button id="refreshPlugins" class="secondary" type="button">Atualizar</button></div><div class="tabs" role="group" aria-label="Filtrar plugins"><button class="tab" data-filter="all" aria-pressed="true">Todos</button><button class="tab" data-filter="email" aria-pressed="false">E-mails</button><button class="tab" data-filter="whatsapp" aria-pressed="false">WhatsApp Business</button><button class="tab" data-filter="social" aria-pressed="false">Redes sociais</button><button class="tab" data-filter="documents" aria-pressed="false">Documentos</button><button class="tab" data-filter="automation" aria-pressed="false">IA</button><button class="tab" data-filter="internal" aria-pressed="false">Sistemas FORTE</button></div>
 <div class="grid" id="plugins"></div><p class="summary" id="count"></p>
 <footer>Conectores oficiais e protocolos autorizados • Sem envio automático de mensagens • LGPD e isolamento por empresa</footer>
 </main>
@@ -67,6 +67,7 @@ footer{margin-top:22px;color:#758a95;font-size:12px}
 <div class="actions"><button class="primary" id="install" type="submit">Preparar conexão</button><button type="button" class="secondary" id="cancel">Cancelar</button></div></form>
 </div></div>
 <script type="module">
+import {EXTENSOES,filtrarCatalogo,statusConexao} from "./plugins/extensoes.mjs";
 (()=>{
 'use strict';
 const PLUGINS=[
@@ -74,7 +75,8 @@ const PLUGINS=[
 {id:'whatsapp-business',name:'WhatsApp Business — Meta',provider:'whatsapp-cloud',channel:'whatsapp',icon:'◉',family:'Meta Cloud API',auth:'meta-business',features:['Receber','Responder','Enviar','Templates'],details:'Conexão oficial para números Business autorizados na Meta Developers.',needs:['Conta Meta Business verificada','Phone Number ID do número','API oficial e token seguro no servidor','Webhook assinado e templates homologados']},
 {id:'microsoft365',name:'Outlook / Microsoft 365',provider:'microsoft-graph',channel:'email',icon:'▣',family:'Microsoft Graph',auth:'oauth2',features:['Receber','Responder','Enviar'],details:'Caixas Microsoft 365 e Outlook com autorização Microsoft Entra ID.',needs:['Aplicativo autorizado no Microsoft Entra','Escopos Mail.Read e Mail.Send','Token guardado no servidor']},
 {id:'email-imap',name:'E-mail corporativo',provider:'imap-smtp',channel:'email',icon:'▤',family:'Hostinger e IMAP/SMTP',auth:'servidor-tls',features:['Receber','Responder','Enviar'],details:'Hostinger, Zoho e outros provedores compatíveis com IMAP/SMTP TLS.',needs:['Servidor IMAP/SMTP com TLS','Credenciais cadastradas no cofre do servidor','Remetente de envio autorizado']},
-{id:'whatsapp-parceiro',name:'WhatsApp por parceiro oficial',provider:'whatsapp-bsp',channel:'whatsapp',icon:'▦',family:'BSP oficial',auth:'provedor-autorizado',features:['Receber','Responder','Enviar'],details:'Ponto de extensão para empresas que utilizem BSPs oficiais do WhatsApp.',needs:['Escolher parceiro oficial','Habilitar adaptador específico da API','Validar número e webhook autorizado'],notReady:true}
+{id:'whatsapp-parceiro',name:'WhatsApp por parceiro oficial',provider:'whatsapp-bsp',channel:'whatsapp',icon:'▦',family:'BSP oficial',auth:'provedor-autorizado',features:['Receber','Responder','Enviar'],details:'Ponto de extensão para empresas que utilizem BSPs oficiais do WhatsApp.',needs:['Escolher parceiro oficial','Habilitar adaptador específico da API','Validar número e webhook autorizado'],notReady:true},
+...EXTENSOES
 ];
 const $=id=>document.getElementById(id);let active=null,filter='all';
 const api = "https://forte-atende-api-homologacao.onrender.com";
@@ -169,7 +171,7 @@ function open(id){
  $('phoneId').required=active.id==='whatsapp-business';
  $('installForm').hidden=Boolean(active.notReady)||!client||!canRegister;
  $('install').disabled=$('installForm').hidden;
- $('dialogStatus').textContent=active.notReady?'Este parceiro precisa de um adaptador específico antes da instalação.':
+ $('dialogStatus').textContent=active.notReady?'Esta extensão está no catálogo de planejamento. A conexão só será liberada após implementação e homologação do adaptador ou contrato existente.':
    client&&canRegister?'A conexão de teste será cadastrada como pendente.':
    'Cadastro indisponível. Confira o aviso no catálogo.';
  $('overlay').classList.add('open');
@@ -177,12 +179,12 @@ function open(id){
 }
 function render(){
  $('plugins').replaceChildren();
- const filtered=PLUGINS.filter(p=>filter==='all'||p.channel===filter);
+ const filtered=filtrarCatalogo(PLUGINS,{channel:filter,query:$('catalogSearch').value});
  for(const p of filtered){
-   const card=document.createElement('article');card.className='plugin';card.dataset.id=p.id;
+   const card=document.createElement('article');card.className='plugin';card.dataset.id=p.id;card.dataset.stage=p.notReady?'planned':'native';
    const top=document.createElement('div');top.className='top';
    const symbol=document.createElement('div');symbol.className='symbol';symbol.textContent=p.icon;
-   const badge=document.createElement('span');badge.className='tag'+(p.notReady?' warn':'');badge.textContent=p.notReady?'Extensão preparada':'Plugin programado';
+   const badge=document.createElement('span');badge.className='tag'+(p.notReady?' warn':'');badge.textContent=p.notReady?'Planejado':'Conector disponível no código';
    top.append(symbol,badge);
    const head=document.createElement('div');head.className='label';head.textContent=p.name;
    const family=document.createElement('div');family.className='family';family.textContent=p.family;
@@ -195,9 +197,9 @@ function render(){
    for (const connection of connections.get(p.id)??[]) {
      const item=document.createElement("p");
      item.className="summary";
-     item.textContent=connection.identity+" · Pendente";
+     item.textContent=connection.identity+" · "+statusConexao(connection);
      card.append(item);
-     if (canRegister && client?.oauthProviders.includes(p.provider)) {
+     if (!p.notReady && canRegister && client?.oauthProviders.includes(p.provider)) {
        const authorize = document.createElement("button");
        authorize.type = "button";
        authorize.className = "secondary";
@@ -216,11 +218,14 @@ function render(){
    }
    card.append(actions);$('plugins').append(card);
  }
- $('count').textContent=filtered.length+' plugin(s) disponíveis no catálogo. O funcionamento real depende de configurar cada conta.';
+ if(!filtered.length){const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='Nenhuma conexão corresponde à pesquisa.';$('plugins').append(empty);}
+ $('count').textContent=filtered.length+' item(ns) no catálogo · '+filtered.filter(p=>!p.notReady).length+' com cadastro previsto pelo conector existente · '+filtered.filter(p=>p.notReady).length+' em planejamento.';
 }
 for(const tab of document.querySelectorAll('[data-filter]'))tab.addEventListener('click',()=>{
  filter=tab.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===filter)));render();
 });
+$('catalogSearch').addEventListener('input',render);
+$('refreshPlugins').onclick=async()=>{const button=$('refreshPlugins');button.disabled=true;try{if(client){await client.refresh();$('apiStatus').textContent='Cadastro atualizado.';}else{await loadRegistry();render();}}catch(error){$('apiStatus').textContent=error.message||'Não foi possível atualizar.';}finally{button.disabled=false;}};
 $('close').onclick=close;$('cancel').onclick=close;
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
