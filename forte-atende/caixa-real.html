@@ -109,6 +109,28 @@ small,.muted,.thread-preview,.thread-meta,.panel-head p,.status:not(:empty){colo
 button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;cursor:not-allowed}
 :focus-visible{outline:3px solid #174ea6;outline-offset:3px}
 @media(max-width:540px){.channel{font-size:.95rem;padding:10px 6px}.header-inner{flex-wrap:wrap}.app-title{min-width:120px}.conversation-head button{flex:1 1 42%}.conversation-head h2{flex-basis:100%}.thread-meta{font-size:.8rem}.msg{max-width:96%}.customer-form{flex-wrap:wrap}.customer-form label{flex-basis:100%}}
+/* Central compacta, mobile-first, sem alterar o fluxo de dados. */
+.app-header{background:#123847;padding:8px 12px;box-shadow:none}
+.header-inner{flex-wrap:nowrap;gap:9px;min-height:42px}
+.header-inner img{width:34px;height:34px;border-radius:9px}
+.app-title{min-width:0}.app-title h1{font-size:1rem;letter-spacing:.01em}.app-title p{font-size:.72rem;margin:0}
+.header-menu{position:relative;flex:none}.header-menu:not(:has(a:not([hidden]),button:not([hidden]))){display:none}
+.header-menu summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;font-size:1.5rem;border-radius:8px}.header-menu summary::-webkit-details-marker{display:none}
+.header-menu>div{position:absolute;right:0;top:100%;z-index:5;min-width:150px;padding:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px #14212e30}
+.header-menu a,.header-menu button{display:block;width:100%;padding:10px;text-align:left;color:var(--ink)!important;background:white!important;border:0!important;border-radius:6px}
+main{padding:10px 12px 24px}.channels{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:white;border:1px solid var(--line);border-radius:12px}
+.channel{min-height:44px;padding:6px 4px;border:0;font-size:.83rem;border-radius:8px;white-space:normal}
+.channel[aria-pressed="true"]{box-shadow:none}
+.card{border-radius:12px;box-shadow:none}
+.panel-head{padding:10px 12px}.panel-head h2{font-size:1.05rem}.panel-head p{font-size:.78rem}.panel-head button{min-height:44px;padding:6px 10px;font-size:.84rem}
+.panel-body{padding:8px 12px 12px}
+#buscar{margin:4px 0 8px;border-radius:8px}
+.inbox-filter{display:flex;align-items:center;gap:8px;margin:0 0 7px}.inbox-filter label{font-size:.82rem;white-space:nowrap}.inbox-filter select{min-width:0;flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px}
+.thread{min-height:63px;padding:9px 4px;gap:9px}.avatar{border-radius:50%}.thread-name{font-size:.96rem}.thread-preview{font-size:.83rem}.thread-meta{font-size:.75rem}
+.thread:has(.badge){background:#f0f8f4;border-left:0}.badge{font-size:.75rem}
+#semResultados{padding:16px 4px}.conversation-head{gap:6px;margin:4px 0 8px}.conversation-head h2{flex:1;min-width:0;font-size:1rem}
+.contact-menu{flex:0 0 auto;position:relative}.contact-menu summary{cursor:pointer;list-style:none;padding:8px;min-height:44px;font-size:1.3rem}.contact-menu summary::-webkit-details-marker{display:none}.contact-menu>div{position:absolute;right:0;z-index:4;background:white;border:1px solid var(--line);padding:6px;border-radius:10px;width:220px;box-shadow:0 4px 16px #14212e20}.contact-menu button{width:100%;margin:2px 0;text-align:left}
+@media(max-width:540px){main{padding:8px 8px 18px}.channel{font-size:.78rem;padding:5px 2px}.header-inner{flex-wrap:nowrap}.app-title{min-width:0}.panel-body{padding:8px 10px 10px}.conversation-head h2{flex:1 1 80px}.conversation-head>button{flex:0 0 auto;min-height:44px;padding:6px 9px}}
 </style>
 </head>
 <body>
@@ -116,8 +138,7 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
   <div class="header-inner">
     <img src="./icons/forte-atende-192.png" width="48" height="48" alt="">
     <div class="app-title"><h1>FORTE ATENDE</h1><p>Central de atendimento</p></div>
-    <a id="integracoesLink" href="./integracoes.html" hidden style="color:inherit">Integrações</a>
-    <button id="sair" type="button" hidden>Sair</button>
+    <details class="header-menu"><summary aria-label="Menu de configurações">⋮</summary><div><a id="integracoesLink" href="./integracoes.html" hidden>Integrações</a><button id="sair" type="button" hidden>Sair</button></div></details>
   </div>
 </header>
 <main>
@@ -138,7 +159,7 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
       <button id="tabWhatsApp" class="channel" type="button" aria-pressed="true" aria-controls="whatsapp">WhatsApp</button>
       <button id="tabEmail" class="channel" type="button" aria-pressed="false" aria-controls="email">E-mail</button>
       <button id="tabClientes" class="channel" type="button" aria-pressed="false" aria-controls="clientes">Clientes</button>
-      <button id="tabExclusoes" class="channel" type="button" aria-pressed="false" aria-controls="exclusoes">Caixa de Exclusões</button>
+      <button id="tabExclusoes" class="channel" type="button" aria-pressed="false" aria-controls="exclusoes">Exclusões</button>
     </nav>
     <section id="whatsapp" class="card" aria-labelledby="waTitle">
       <header class="panel-head">
@@ -148,19 +169,16 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
       <div class="panel-body">
         <p id="status" role="status" class="status"></p>
         <div id="listaWhatsApp">
-          <input id="buscar" type="search" aria-label="Buscar nas conversas carregadas" placeholder="Buscar conversas" autocomplete="off">
+          <input id="buscar" type="search" aria-label="Buscar nas conversas carregadas" placeholder="Nome, telefone ou mensagem" autocomplete="off"><div class="inbox-filter"><label for="filtroConversas">Exibir</label><select id="filtroConversas"><option value="">Todas</option><option value="unread">Não lidas</option><option value="PENDENTE">Aguardando atendimento</option><option value="EM_ATENDIMENTO">Em atendimento</option><option value="AGUARDANDO_CLIENTE">Aguardando cliente</option><option value="RESOLVIDA">Finalizadas</option></select></div>
           <div id="conversas"></div>
-          <p id="semResultados" class="status" hidden>Nenhuma conversa encontrada nas mensagens carregadas.</p>
+          <p id="semResultados" class="status" hidden>Nenhuma conversa encontrada nesta seleção das conversas carregadas.</p>
           <button id="mais" class="quiet" type="button" hidden>Carregar mais conversas</button>
         </div>
         <section id="conversa" aria-labelledby="contato" hidden>
           <div class="conversation-head">
             <button id="voltar" class="quiet" type="button">Voltar</button>
             <h2 id="contato"></h2>
-            <button id="localizarClienteConversa" class="quiet" type="button">Buscar no FORTE OP</button>
-            <button id="salvarContato" class="quiet" type="button">Salvar contato</button>
-            <button id="descartarContato" class="quiet" type="button">Descartar</button>
-            <button id="bloquearContato" class="exclude" type="button">Bloquear marketing</button>
+            <details class="contact-menu"><summary aria-label="Mais opções da conversa">⋮</summary><div><button id="localizarClienteConversa" class="quiet" type="button">Buscar no FORTE OP</button><button id="salvarContato" class="quiet" type="button">Salvar contato</button><button id="descartarContato" class="quiet" type="button">Descartar</button><button id="bloquearContato" class="exclude" type="button">Bloquear marketing</button></div></details>
           </div>
           <div id="atendimentoPainel" style="border:1px solid var(--border,#ddd);border-radius:10px;padding:10px;margin:8px 0">
  <p id="atendimentoStatus" role="status">Conferindo atendimento…</p>
@@ -391,9 +409,12 @@ const normalize = value => value.toLocaleLowerCase("pt-BR").normalize("NFD").rep
 function filterList() {
   const query = normalize($("buscar").value.trim());
   const rows = Array.from($("conversas").children);
-  for (const row of rows) row.hidden = !row.dataset.search.includes(query);
-  $("semResultados").hidden = !query || rows.some(row => !row.hidden);
+  const filter = $("filtroConversas").value;
+  for (const row of rows) row.hidden = !row.dataset.search.includes(query) || (filter === "unread" ? row.dataset.unread !== "true" : Boolean(filter && row.dataset.state !== filter));
+  $("semResultados").hidden = !(query || filter || rows.length) || rows.some(row => !row.hidden);
 }
+
+$("filtroConversas").addEventListener("change", filterList);
 
 function conversationRow(title, preview, date, unread = 0) {
   const button = t("button", "");
@@ -458,6 +479,8 @@ async function showList(reset = true, version = null, ready = null) {
     const preview = previewFor(thread);
     const button = conversationRow(title, [attendanceLabel(thread.state),thread.assignedName,preview].filter(Boolean).join(" · "), thread.lastAt, thread.unread);
     button.dataset.thread = thread.id;
+    button.dataset.unread = String(Number(thread.unread) > 0);
+    button.dataset.state = thread.state || "PENDENTE";
     button.dataset.search = normalize([title, thread.phone, preview].filter(Boolean).join(" "));
     button.onclick = () => exclusive(() => openThread(thread), $("statusConversa"));
     list.append(button);
@@ -934,7 +957,10 @@ function contactPhoneKey(phone) {
 }
 const contactModeration = new Map();
 async function loadContactModeration() {
- const {items} = await callEmail("CONTACT_MODERATION_LIST");
+ let items;
+ try { ({items} = await callEmail("CONTACT_MODERATION_LIST")); }
+ catch (error) { throw Error("Não foi possível conferir os contatos bloqueados: " + error.message + " — confira a versão da integração de atendimento."); }
+ if (!Array.isArray(items)) throw Error("A integração não retornou a lista de contatos bloqueados.");
  contactModeration.clear();
  for (const item of items) contactModeration.set(item.telefone_e164,item);
  return items;
