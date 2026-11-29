@@ -170,6 +170,13 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
 #anexoNome{overflow-wrap:anywhere;min-width:0;font-size:1rem}
 #anexoImagem{display:block;max-width:100%;max-height:65dvh;object-fit:contain;margin:12px auto}
 #anexoBaixar{display:inline-block;color:#075b51;text-decoration:underline;padding:12px 4px;overflow-wrap:anywhere}
+/* Vínculos de atendimento: referências existentes, sem criar cadastros. */
+#vinculosPainel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#f8fbfb}
+#vinculosPainel summary{cursor:pointer;font-size:.82rem;font-weight:650;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+#vinculosPainel summary::after{content:"⌄"}#vinculosPainel[open] summary::after{content:"⌃"}
+#vinculosPainel select{width:100%;min-height:44px;background:white;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;color:var(--ink)}
+#vinculosPainel label{margin:8px 0 3px;font-size:.8rem}#vinculosLista{font-size:.83rem;padding-left:18px;overflow-wrap:anywhere}
+#vinculosPainel .link-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style>
 </head>
 <body>
@@ -232,6 +239,7 @@ body{font-size:15px}.app-header{background:#123847}.app-title h1{font-weight:750
  </div>
  <div id="atendimentoTransferencia" hidden><label for="atendimentoDestino">Novo responsável</label><select id="atendimentoDestino" style="width:100%;padding:9px"></select><button id="atendimentoConfirmarTransferencia" type="button">Confirmar transferência</button></div>
  </details>
+ <details id="vinculosPainel"><summary><span id="vinculosResumo">Vínculos operacionais</span></summary><ul id="vinculosLista"></ul><div id="vinculosEditor" hidden><label for="vinculoTipo">Tipo de registro existente</label><select id="vinculoTipo"><option value="cliente">Cliente</option><option value="motorista">Motorista</option><option value="fornecedor">Fornecedor</option><option value="carga">Carga / ordem no FORTE OP</option><option value="compra">Compra / pedido fornecedor</option><option value="venda">Venda</option><option value="orcamento">Orçamento</option></select><div class="link-actions"><button id="vinculoConsultar" type="button" class="quiet">Consultar registros</button></div><label for="vinculoBusca">Filtrar registros consultados</label><input id="vinculoBusca" type="search" placeholder="Nome ou número do registro" autocomplete="off"><label for="vinculoRegistro">Registro</label><select id="vinculoRegistro"><option value="">Consulte os registros primeiro</option></select><div class="link-actions"><button id="vinculoGravar" type="button" disabled>Vincular conversa</button></div></div><p class="status" id="vinculoStatus" role="status"></p></details>
  <button id="historicoAntigo" class="quiet" type="button" hidden>Carregar mensagens antigas</button>
           <div id="mensagens" role="region" aria-label="Histórico de mensagens" tabindex="0"></div>
           <p id="janelaWhatsApp"></p>
@@ -510,6 +518,7 @@ async function showList(reset = true, version = null, ready = null) {
     threadSnapshot = "";
     loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
     selected = null;
+    resetLinkEditor();
     $("conversa").hidden = true;
     $("resposta").hidden = true;
     $("mensagens").replaceChildren();
@@ -555,6 +564,65 @@ function renderAttendance(page){
  $("atendimentoTransferir").hidden=!page.canManage;
  if(!page.canManage)$("atendimentoTransferencia").hidden=true;
 }
+const linkTypes=Object.freeze({cliente:"Cliente",motorista:"Motorista",fornecedor:"Fornecedor",carga:"Carga / ordem FORTE OP",compra:"Compra",venda:"Venda",orcamento:"Orçamento"});
+let linkOptions=[];
+let linkScope=null;
+let linkLabels=new Map();
+function validLinkOptions(payload){
+ return Array.isArray(payload?.options)?payload.options.filter(x=>typeof x?.id==="string"&&x.id.length>0&&x.id.length<=200&&typeof x.label==="string").slice(0,1000):[];
+}
+function resetLinkEditor(){
+ linkOptions=[];linkScope=null;linkLabels.clear();
+ $("vinculoBusca").value="";$("vinculoTipo").value="cliente";$("vinculoStatus").textContent="";
+ $("vinculoRegistro").replaceChildren(new Option("Consulte os registros primeiro",""));
+ $("vinculoGravar").disabled=true;$("vinculosLista").replaceChildren();
+ $("vinculosResumo").textContent="Vínculos operacionais";$("vinculosEditor").hidden=true;$("vinculosPainel").open=false;
+}
+function renderLinks(page){
+ const links=Array.isArray(page?.thread?.links)?page.thread.links.filter(l=>Object.hasOwn(linkTypes,l?.type)&&typeof l.id==="string"):[];
+ $("vinculosResumo").textContent="Vínculos operacionais"+(links.length?" · "+links.length:"");
+ const list=$("vinculosLista");list.replaceChildren();
+ for(const link of links) list.append(t("li",linkTypes[link.type]+" · "+(linkLabels.get(link.type+":"+link.id)||"ID "+link.id)));
+ if(!links.length)list.append(t("li","Nenhum vínculo registrado."));
+ $("vinculosEditor").hidden=page.canOperate!==true||page.thread.state==="RESOLVIDA";
+ if($("vinculosEditor").hidden)$("vinculoGravar").disabled=true;
+}
+function filterLinkOptions(){
+ const select=$("vinculoRegistro"),previous=select.value,term=normalize($("vinculoBusca").value.trim());
+ const options=linkOptions.filter(x=>normalize(x.label+" "+x.id).includes(term));
+ select.replaceChildren(new Option(options.length?"Selecione um registro":"Nenhum registro encontrado",""),...options.map(x=>new Option(x.label,x.id)));
+ if(options.some(x=>x.id===previous))select.value=previous;
+ updateLinkButton();
+}
+function updateLinkButton(){
+ $("vinculoGravar").disabled=busy||!linkScope||linkScope.threadId!==selected||linkScope.type!==$("vinculoTipo").value||attendancePage?.canOperate!==true||attendancePage?.thread?.state==="RESOLVIDA"||!linkOptions.some(x=>x.id===$("vinculoRegistro").value);
+}
+$("vinculoTipo").onchange=()=>{linkScope=null;linkOptions=[];filterLinkOptions();$("vinculoStatus").textContent="Consulte o tipo selecionado."};
+$("vinculoBusca").oninput=filterLinkOptions;
+$("vinculoRegistro").onchange=updateLinkButton;
+$("vinculoConsultar").onclick=()=>exclusive(async()=>{
+ const threadId=selected,type=$("vinculoTipo").value;
+ if(!threadId||attendancePage?.canOperate!==true||attendancePage.thread.state==="RESOLVIDA"||!Object.hasOwn(linkTypes,type))return;
+ linkScope=null;linkOptions=[];filterLinkOptions();
+ const payload=await callInbox("INBOX_OPTIONS",{type});
+ if(selected!==threadId||$("vinculoTipo").value!==type)return;
+ linkOptions=validLinkOptions(payload);
+ linkScope={threadId,type};
+ for(const x of linkOptions)linkLabels.set(type+":"+x.id,x.label);
+ filterLinkOptions();renderLinks(attendancePage);
+ $("vinculoStatus").textContent=linkOptions.length+" registro(s) retornado(s) pelo FORTE OP (até 1.000).";
+},$("vinculoStatus")).then(updateLinkButton);
+$("vinculoGravar").onclick=()=>{
+ const scope=linkScope,record=linkOptions.find(x=>x.id===$("vinculoRegistro").value);
+ if(busy||!scope||scope.threadId!==selected||scope.type!==$("vinculoTipo").value||!record||attendancePage?.canOperate!==true||attendancePage.thread.state==="RESOLVIDA")return;
+ if(attendancePage.thread.links?.some(l=>l.type===scope.type&&l.id===record.id)){$("vinculoStatus").textContent="Vínculo já registrado.";return;}
+ if(!confirm("Vincular a conversa ao registro existente: "+record.label+"? Nenhum pedido ou cadastro será criado."))return;
+ return exclusive(async()=>{
+  await callInbox("INBOX_UPDATE",{threadId:scope.threadId,link:{type:scope.type,id:record.id}});
+  await showThread(scope.threadId);
+  $("vinculoStatus").textContent="Vínculo registrado na conversa.";
+ },$("vinculoStatus")).then(updateLinkButton);
+};
 function updateAttendance(fields){
  const threadId=selected;if(!threadId)return;
  return exclusive(async()=>{await callInbox("INBOX_UPDATE",{threadId,...fields});await showThread(threadId);},$("statusConversa"));
@@ -585,7 +653,7 @@ $("atendimentoTransferir").onclick=()=>exclusive(async()=>{
 },$("statusConversa"));
 $("atendimentoConfirmarTransferencia").onclick=()=>{if($("atendimentoDestino").value&&confirm("Transferir este atendimento?")){ $("atendimentoTransferencia").hidden=true;updateAttendance({transferTo:$("atendimentoDestino").value});}};
 async function openThread(thread) {
-  attendancePage=null;$("atendimentoTransferencia").hidden=true;$("atendimentoPainel").open=false;$("atendimentoStatus").textContent="Conferindo atendimento…";
+  resetLinkEditor();attendancePage=null;$("atendimentoTransferencia").hidden=true;$("atendimentoPainel").open=false;$("atendimentoStatus").textContent="Conferindo atendimento…";
   selected = thread.id;
   selectedPhone = thread.phone || "";
   threadSnapshot = "";
@@ -661,6 +729,7 @@ async function showThread(threadId, version = null) {
   $("contato").textContent = contactName(page.thread);
   selectedPhone = page.thread.phone || selectedPhone;
   renderAttendance(page);
+  renderLinks(page);
   void markRead(threadId, page).catch(() => {
     if (selected === threadId && !$("statusConversa").textContent) {
       $("statusConversa").textContent = "Não foi possível marcar como lida. A caixa tentará novamente.";
@@ -1241,6 +1310,7 @@ $("voltar").onclick = () => {
   closeAttachment();
   viewVersion += 1;
   selected = null;
+  resetLinkEditor();
   threadSnapshot = "";
   $("conversa").hidden = true;
   $("listaWhatsApp").hidden = false;
@@ -1254,6 +1324,7 @@ $("sair").onclick = () => exclusive(async () => {
   badgeEpoch += 1;
   void window.FORTE_ATENDE_NOTIFICACOES?.atualizarNaoLidas(0);
   pending = selected = null;
+  resetLinkEditor();
   threadSnapshot = listSnapshot = "";
   loadedMessages.clear(); olderHasMore = false; historyInitialized = false;
   emailPending = null;
