@@ -109,6 +109,14 @@ small,.muted,.thread-preview,.thread-meta,.panel-head p,.status:not(:empty){colo
 button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;cursor:not-allowed}
 :focus-visible{outline:3px solid #174ea6;outline-offset:3px}
 @media(max-width:540px){.channel{font-size:.95rem;padding:10px 6px}.header-inner{flex-wrap:wrap}.app-title{min-width:120px}.conversation-head button{flex:1 1 42%}.conversation-head h2{flex-basis:100%}.thread-meta{font-size:.8rem}.msg{max-width:96%}.customer-form{flex-wrap:wrap}.customer-form label{flex-basis:100%}}
+
+body:has(#login:not(.login-hidden)) .app-header{display:none}
+#login.card{box-sizing:border-box;width:min(100%,430px);margin:clamp(12px,5vh,40px) auto;padding:clamp(20px,6vw,34px);border-radius:20px;box-shadow:0 16px 45px #182c3c16}
+#login .login-brand{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #e2e8f0;font-size:20px}
+#login .login-brand img{border-radius:10px}
+#login h2{font-size:25px;margin:0 0 8px}
+#login input,#login button{min-height:48px}
+#login #loginStatus:empty{display:none}
 </style>
 </head>
 <body>
@@ -122,6 +130,7 @@ button:disabled{opacity:1;background:#e1e7ed;color:#526173;border-color:#aebbc8;
 </header>
 <main>
   <section id="login" class="card" aria-labelledby="loginTitle">
+    <div class="login-brand"><img src="./icons/forte-atende-192.png" width="48" height="48" alt=""><strong>Forte Atende</strong></div>
     <h2 id="loginTitle">Entrar com CPF</h2>
     <p class="muted">Use o CPF e a senha do FORTE OPERACIONAL.</p>
     <form id="form">
@@ -619,6 +628,7 @@ async function markRead(threadId, page) {
 
 async function load() {
   const { data: { session } } = await db.auth.getSession();
+  $("login").classList.toggle("login-hidden", Boolean(session));
   $("login").style.display = session ? "none" : "block";
   $("inbox").style.display = session ? "block" : "none";
   $("sair").hidden = !session;
@@ -1147,6 +1157,7 @@ $("sair").onclick = () => exclusive(async () => {
   $("status").textContent = "";
   $("conversas").replaceChildren();
   $("mensagens").replaceChildren();
+  $("login").classList.remove("login-hidden");
   $("login").style.display = "block";
   $("inbox").style.display = "none";
 }, selected ? $("statusConversa") : $("status"));
